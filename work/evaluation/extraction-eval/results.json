@@ -1,0 +1,1551 @@
+{
+  "app": "work/app/mvp.html",
+  "dataset": "work/evaluation/extraction-eval/dataset.json",
+  "baseDate": "2026-12-24",
+  "summary": {
+    "extraction_tune": {
+      "total": 12,
+      "passed": 2,
+      "category_accuracy": 0.9167,
+      "urgency_accuracy": 0.75,
+      "dept_accuracy": 0.9167,
+      "name_accuracy": 1.0,
+      "request_precision_micro": 0.5714,
+      "request_recall_micro": 0.8571,
+      "request_f1_micro": 0.6857
+    },
+    "extraction_holdout": {
+      "total": 12,
+      "passed": 4,
+      "category_accuracy": 0.8333,
+      "urgency_accuracy": 0.8333,
+      "dept_accuracy": 0.9167,
+      "name_accuracy": 1.0,
+      "request_precision_micro": 0.4167,
+      "request_recall_micro": 0.625,
+      "request_f1_micro": 0.5
+    },
+    "extraction_all": {
+      "total": 24,
+      "passed": 6,
+      "category_accuracy": 0.875,
+      "urgency_accuracy": 0.7917,
+      "dept_accuracy": 0.9167,
+      "name_accuracy": 1.0,
+      "request_precision_micro": 0.5152,
+      "request_recall_micro": 0.7727,
+      "request_f1_micro": 0.6182
+    },
+    "date": {
+      "total": 20,
+      "passed": 11
+    },
+    "normalization": {
+      "total": 12,
+      "passed": 9
+    },
+    "coverage": {
+      "company_non_empty": 0,
+      "commitments_default": 24,
+      "cases_with_due_expectation": 1,
+      "cases_with_due_resolved": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "EX-T01",
+      "split": "tune",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "주문",
+          "actual": "주문",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "김수아",
+          "actual": "김수아",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "tp": 1,
+          "fp": 1,
+          "fn": 1,
+          "matched": [
+            "아직 결제 전 상태라 수량만 고치면 될 것 같은데, 어떻게 하면 되는지 알려 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "주문",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "김수아",
+        "company": "",
+        "requests": [
+          "주문 수량을 바꾸고 싶어요\n어제 검정 젤 볼펜 20자루를 주문했는데 사무실 인원이 늘어서 24자루로 바꾸고 싶습니다.",
+          "아직 결제 전 상태라 수량만 고치면 될 것 같은데, 어떻게 하면 되는지 알려 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T02",
+      "split": "tune",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "배송",
+          "actual": "배송",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "긴급",
+          "ok": false
+        },
+        "dept": {
+          "expected": "물류팀",
+          "actual": "물류팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "박도윤",
+          "actual": "박도윤",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "언제쯤 오는지 확인해 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "배송",
+        "urgency": "긴급",
+        "dept": "물류팀",
+        "name": "박도윤",
+        "company": "",
+        "requests": [
+          "결제한 지 6일이 지났는데 상품이 아직 도착하지 않았습니다.",
+          "언제쯤 오는지 확인해 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T03",
+      "split": "tune",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "조현우",
+          "actual": "조현우",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.3333,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "matched": [
+            "환불받고 싶습니다."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "조현우",
+        "company": "",
+        "requests": [
+          "환불 문의\n15일 전에 결제한 클리어파일 세트가 같은 것을 이미 가지고 있어서 필요가 없습니다.",
+          "뜯지 않은 새 상품입니다.",
+          "환불받고 싶습니다."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T04",
+      "split": "tune",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "불만",
+          "actual": "불만",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "긴급",
+          "ok": false
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "한지우",
+          "actual": "한지우",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "포장을 개선해 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "불만",
+        "urgency": "긴급",
+        "dept": "고객지원팀",
+        "name": "한지우",
+        "company": "",
+        "requests": [
+          "포장을 개선해 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T05",
+      "split": "tune",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "상품",
+          "actual": "주문",
+          "ok": false
+        },
+        "urgency": {
+          "expected": "낮음",
+          "actual": "보통",
+          "ok": false
+        },
+        "dept": {
+          "expected": "상품팀",
+          "actual": "고객지원팀",
+          "ok": false
+        },
+        "name": {
+          "expected": "보낸사람 미확인",
+          "actual": "보낸사람 미확인",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "재고가 있으면 수량을 알려 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "주문",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "보낸사람 미확인",
+        "company": "",
+        "requests": [
+          "재고가 있으면 수량을 알려 주세요.",
+          "재고가 있으면 수량을 알려 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T06",
+      "split": "tune",
+      "channel": "메일",
+      "ok": true,
+      "checks": {
+        "category": {
+          "expected": "해당없음",
+          "actual": "해당없음",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "낮음",
+          "actual": "낮음",
+          "ok": true
+        },
+        "dept": {
+          "expected": "해당없음",
+          "actual": "해당없음",
+          "ok": true
+        },
+        "name": {
+          "expected": "(주)새빛오피스",
+          "actual": "(주)새빛오피스",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "제휴 조건과 단가표를 보내 드리고 싶으니 담당자 연락처를 알려 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "해당없음",
+        "urgency": "낮음",
+        "dept": "해당없음",
+        "name": "(주)새빛오피스",
+        "company": "",
+        "requests": [
+          "제휴 조건과 단가표를 보내 드리고 싶으니 담당자 연락처를 알려 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T07",
+      "split": "tune",
+      "channel": "문자",
+      "ok": true,
+      "checks": {
+        "category": {
+          "expected": "기타",
+          "actual": "기타",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "보낸사람 미확인",
+          "actual": "보낸사람 미확인",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "가능한가요?"
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "기타",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "보낸사람 미확인",
+        "company": "",
+        "requests": [
+          "가능한가요?"
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T08",
+      "split": "tune",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "주문",
+          "actual": "주문",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "최민지",
+          "actual": "최민지",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "어떻게 하면 되는지 알려 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "주문",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "최민지",
+        "company": "",
+        "requests": [
+          "볼펜을 ２４자루로 바꾸고 싶은데 결제 전이에요.",
+          "어떻게 하면 되는지 알려 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T09",
+      "split": "tune",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "배송",
+          "actual": "배송",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "긴급",
+          "actual": "긴급",
+          "ok": true
+        },
+        "dept": {
+          "expected": "물류팀",
+          "actual": "물류팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "도하늘",
+          "actual": "도하늘",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "오늘 안에 받아야 해요.",
+            "언제 도착하는지 확인해 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "배송",
+        "urgency": "긴급",
+        "dept": "물류팀",
+        "name": "도하늘",
+        "company": "",
+        "requests": [
+          "배송이 아직 안 왔어요\n오늘 안에 받아야 해요.",
+          "언제 도착하는지 확인해 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T10",
+      "split": "tune",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "배서연",
+          "actual": "배서연",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "환불해 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "배서연",
+        "company": "",
+        "requests": [
+          "이중 결제 문의\n결제가 두 번 된 것 같아요.",
+          "환불해 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T11",
+      "split": "tune",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "배송",
+          "actual": "배송",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "물류팀",
+          "actual": "물류팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "배서연",
+          "actual": "배서연",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "새 상품으로 보내 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "배송",
+        "urgency": "보통",
+        "dept": "물류팀",
+        "name": "배서연",
+        "company": "",
+        "requests": [
+          "택배 상자 윗면이 눌려서 만년필 케이스가 깨졌어요.",
+          "새 상품으로 보내 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-T12",
+      "split": "tune",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "상품",
+          "actual": "상품",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "낮음",
+          "actual": "낮음",
+          "ok": true
+        },
+        "dept": {
+          "expected": "상품팀",
+          "actual": "상품팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "한지우",
+          "actual": "한지우",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 0.5,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "matched": [
+            "이 노트 두께와 구성품을 알고 싶습니다."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "상품",
+        "urgency": "낮음",
+        "dept": "상품팀",
+        "name": "한지우",
+        "company": "",
+        "requests": [
+          "상품 규격 문의\n이 노트 두께와 구성품을 알고 싶습니다."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H01",
+      "split": "holdout",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "주문",
+          "actual": "기타",
+          "ok": false
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "오세훈",
+          "actual": "오세훈",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "matched": []
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "기타",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "오세훈",
+        "company": "",
+        "requests": [
+          "문의 확인"
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H02",
+      "split": "holdout",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "기타",
+          "actual": "기타",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "광고팀",
+          "actual": "광고팀",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "matched": []
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "기타",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "광고팀",
+        "company": "",
+        "requests": [
+          "수신을 원하지 않으면 회신해 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H03",
+      "split": "holdout",
+      "channel": "문자",
+      "ok": true,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "신유나",
+          "actual": "신유나",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "이 상품을 교환하고 싶어요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "신유나",
+        "company": "",
+        "requests": [
+          "이 상품을 교환하고 싶어요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H04",
+      "split": "holdout",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "상품",
+          "actual": "기타",
+          "ok": false
+        },
+        "urgency": {
+          "expected": "낮음",
+          "actual": "보통",
+          "ok": false
+        },
+        "dept": {
+          "expected": "상품팀",
+          "actual": "고객지원팀",
+          "ok": false
+        },
+        "name": {
+          "expected": "문채원",
+          "actual": "문채원",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "matched": []
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "기타",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "문채원",
+        "company": "",
+        "requests": [
+          "문의 확인"
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H05",
+      "split": "holdout",
+      "channel": "메일",
+      "ok": true,
+      "checks": {
+        "category": {
+          "expected": "기타",
+          "actual": "기타",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "강민석",
+          "actual": "강민석",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "다음 주 월요일까지 자료를 보내 주세요."
+          ]
+        },
+        "due": {
+          "expected": "2026-12-28",
+          "actual": "\"2026-12-28\"",
+          "ok": true
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "기타",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "강민석",
+        "company": "",
+        "requests": [
+          "자료 요청\n다음 주 월요일까지 자료를 보내 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H06",
+      "split": "holdout",
+      "channel": "문자",
+      "ok": true,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "윤소연",
+          "actual": "윤소연",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "파손된 상품을 교환해 주세요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "윤소연",
+        "company": "",
+        "requests": [
+          "파손된 상품을 교환해 주세요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H07",
+      "split": "holdout",
+      "channel": "문자",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "배송",
+          "actual": "배송",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "긴급",
+          "ok": false
+        },
+        "dept": {
+          "expected": "물류팀",
+          "actual": "물류팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "김도현",
+          "actual": "김도현",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "배송이 언제쯤 도착하나요?"
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "배송",
+        "urgency": "긴급",
+        "dept": "물류팀",
+        "name": "김도현",
+        "company": "",
+        "requests": [
+          "배송이 언제쯤 도착하나요?"
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H08",
+      "split": "holdout",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "조현우",
+          "actual": "조현우",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "환불이 가능한가요?"
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "조현우",
+        "company": "",
+        "requests": [
+          "환불 가능 여부\n환불이 가능한가요?"
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H09",
+      "split": "holdout",
+      "channel": "문자",
+      "ok": true,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "박도윤",
+          "actual": "박도윤",
+          "ok": true
+        },
+        "requests": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "matched": [
+            "주문 취소하려고요."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "박도윤",
+        "company": "",
+        "requests": [
+          "주문 취소하려고요."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H10",
+      "split": "holdout",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "기타",
+          "actual": "기타",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "고객지원팀",
+          "actual": "고객지원팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "이수민",
+          "actual": "이수민",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "matched": []
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "기타",
+        "urgency": "보통",
+        "dept": "고객지원팀",
+        "name": "이수민",
+        "company": "",
+        "requests": [
+          "문의 확인"
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H11",
+      "split": "holdout",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "환불",
+          "actual": "환불",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "보통",
+          "actual": "보통",
+          "ok": true
+        },
+        "dept": {
+          "expected": "재무팀",
+          "actual": "재무팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "최민지",
+          "actual": "최민지",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "matched": [
+            "결제가 두 번 되어서 취소와 환불을 요청합니다."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "환불",
+        "urgency": "보통",
+        "dept": "재무팀",
+        "name": "최민지",
+        "company": "",
+        "requests": [
+          "결제 취소 및 환불 요청\n결제가 두 번 되어서 취소와 환불을 요청합니다."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    },
+    {
+      "id": "EX-H12",
+      "split": "holdout",
+      "channel": "메일",
+      "ok": false,
+      "checks": {
+        "category": {
+          "expected": "상품",
+          "actual": "상품",
+          "ok": true
+        },
+        "urgency": {
+          "expected": "낮음",
+          "actual": "낮음",
+          "ok": true
+        },
+        "dept": {
+          "expected": "상품팀",
+          "actual": "상품팀",
+          "ok": true
+        },
+        "name": {
+          "expected": "한지우",
+          "actual": "한지우",
+          "ok": true
+        },
+        "requests": {
+          "precision": 0.0,
+          "recall": 0.5,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "matched": [
+            "이 제품이 제 노트북과 호환되는지 궁금합니다."
+          ]
+        }
+      },
+      "errors": [],
+      "actual": {
+        "category": "상품",
+        "urgency": "낮음",
+        "dept": "상품팀",
+        "name": "한지우",
+        "company": "",
+        "requests": [
+          "상품 호환 문의\n이 제품이 제 노트북과 호환되는지 궁금합니다."
+        ],
+        "commitments": [
+          "문의 확인 후 회신드리겠습니다"
+        ]
+      }
+    }
+  ],
+  "dateTests": [
+    {
+      "id": "DT01",
+      "text": "내일 오전까지 보내 주세요",
+      "expected": "2026-12-25",
+      "actual": "2026-12-25",
+      "ok": true
+    },
+    {
+      "id": "DT02",
+      "text": "내일 오후 3시까지 보내 주세요",
+      "expected": "2026-12-25 15:00",
+      "actual": "2026-12-25 15:00",
+      "ok": true
+    },
+    {
+      "id": "DT03",
+      "text": "모레 오전 9시에 도착하나요",
+      "expected": "2026-12-26 09:00",
+      "actual": "2026-12-26 09:00",
+      "ok": true
+    },
+    {
+      "id": "DT04",
+      "text": "오늘 오후 6시까지 회신 주세요",
+      "expected": "2026-12-24 18:00",
+      "actual": "2026-12-24 18:00",
+      "ok": true
+    },
+    {
+      "id": "DT05",
+      "text": "오후 12시에 보내 주세요",
+      "expected": "2026-12-24 12:00",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT06",
+      "text": "오전 12시에 보내 주세요",
+      "expected": "2026-12-24 00:00",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT07",
+      "text": "다음 주 월요일까지 보내 주세요",
+      "expected": "2026-12-28",
+      "actual": "2026-12-28",
+      "ok": true
+    },
+    {
+      "id": "DT08",
+      "text": "다음 주 금요일까지 보내 주세요",
+      "expected": "2026-12-31",
+      "actual": "2026-12-25",
+      "ok": false
+    },
+    {
+      "id": "DT09",
+      "text": "다음 주 수요일까지 보내 주세요",
+      "expected": "2026-12-30",
+      "actual": "2026-12-30",
+      "ok": true
+    },
+    {
+      "id": "DT10",
+      "text": "이번 주 금요일까지 보내 주세요",
+      "expected": "2026-12-25",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT11",
+      "text": "12월 30일까지 보내 주세요",
+      "expected": "2026-12-30",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT12",
+      "text": "2027년 1월 2일까지 보내 주세요",
+      "expected": "2027-01-02",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT13",
+      "text": "내일까지 보내 주세요",
+      "expected": "2026-12-25",
+      "actual": "2026-12-25",
+      "ok": true
+    },
+    {
+      "id": "DT14",
+      "text": "오늘까지 보내 주세요",
+      "expected": "2026-12-24",
+      "actual": "2026-12-24",
+      "ok": true
+    },
+    {
+      "id": "DT15",
+      "text": "밤 9시까지 보내 주세요",
+      "expected": "2026-12-24 21:00",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT16",
+      "text": "다음 주 화요일 오후 2시까지 보내 주세요",
+      "expected": "2026-12-29 14:00",
+      "actual": "2026-12-29 14:00",
+      "ok": true
+    },
+    {
+      "id": "DT17",
+      "text": "모레까지 보내 주세요",
+      "expected": "2026-12-26",
+      "actual": "2026-12-26",
+      "ok": true
+    },
+    {
+      "id": "DT18",
+      "text": "오늘 아침 9시에 보내 주세요",
+      "expected": "2026-12-24 09:00",
+      "actual": "2026-12-24 09:00",
+      "ok": true
+    },
+    {
+      "id": "DT19",
+      "text": "오후 3시 30분까지 보내 주세요",
+      "expected": "2026-12-24 15:30",
+      "actual": null,
+      "ok": false
+    },
+    {
+      "id": "DT20",
+      "text": "다음 주 목요일 저녁 7시까지 보내 주세요",
+      "expected": "2026-12-31 19:00",
+      "actual": "2026-12-31 07:00",
+      "ok": false
+    }
+  ],
+  "normalizationTests": [
+    {
+      "id": "NT01",
+      "fn": "normText",
+      "value": "  홍   길동 ",
+      "expected": "홍 길동",
+      "actual": "홍 길동",
+      "ok": true
+    },
+    {
+      "id": "NT02",
+      "fn": "normText",
+      "value": "ＡＢＣ",
+      "expected": "abc",
+      "actual": "ａｂｃ",
+      "ok": false
+    },
+    {
+      "id": "NT03",
+      "fn": "normPhone",
+      "value": "010-1234-5678",
+      "expected": "01012345678",
+      "actual": "01012345678",
+      "ok": true
+    },
+    {
+      "id": "NT04",
+      "fn": "normPhone",
+      "value": "+82 10-1234-5678",
+      "expected": "821012345678",
+      "actual": "821012345678",
+      "ok": true
+    },
+    {
+      "id": "NT05",
+      "fn": "normPhone",
+      "value": "０１０-１２３４-５６７８",
+      "expected": "01012345678",
+      "actual": "",
+      "ok": false
+    },
+    {
+      "id": "NT06",
+      "fn": "normEmail",
+      "value": " Hong@Example.ORG ",
+      "expected": "hong@example.org",
+      "actual": "hong@example.org",
+      "ok": true
+    },
+    {
+      "id": "NT07",
+      "fn": "normEmail",
+      "value": "hong@example.com",
+      "expected": "hong@example.com",
+      "actual": "hong@example.com",
+      "ok": true
+    },
+    {
+      "id": "NT08",
+      "fn": "normEmail",
+      "value": "hong@example.com ",
+      "expected": "hong@example.com",
+      "actual": "hong@example.com",
+      "ok": true
+    },
+    {
+      "id": "NT09",
+      "fn": "normDomain",
+      "value": "https://www.Example.com/path?x=1",
+      "expected": "example.com",
+      "actual": "example.com",
+      "ok": true
+    },
+    {
+      "id": "NT10",
+      "fn": "normDomain",
+      "value": "WWW.Example.COM",
+      "expected": "example.com",
+      "actual": "www.example.com",
+      "ok": false
+    },
+    {
+      "id": "NT11",
+      "fn": "normText",
+      "value": "Kim  Chulsoo",
+      "expected": "kim chulsoo",
+      "actual": "kim chulsoo",
+      "ok": true
+    },
+    {
+      "id": "NT12",
+      "fn": "normPhone",
+      "value": "01012345678",
+      "expected": "01012345678",
+      "actual": "01012345678",
+      "ok": true
+    }
+  ]
+}

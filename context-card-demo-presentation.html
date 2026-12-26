@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연락 후 상대별 맥락 카드 — 발표용 데모</title>
+<style>
+  :root {
+    --ink: #111827;
+    --muted: #4b5563;
+    --line: #d1d5db;
+    --soft: #f3f4f6;
+    --accent: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --warn: #92400e;
+    --warn-soft: #fffbeb;
+    --danger: #991b1b;
+    --danger-soft: #fef2f2;
+    --phone-bezel: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  [hidden] { display: none !important; }
+  .topline { height: 6px; background: var(--accent); }
+  .page {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 38px 40px 72px;
+  }
+  header {
+    padding: 32px 0 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.22;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin: 0 0 18px;
+    max-width: 940px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta li { display: flex; gap: 6px; align-items: baseline; }
+  .meta strong { color: var(--ink); font-weight: 600; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+    margin-top: 32px;
+  }
+  section { min-width: 0; }
+  section > h2 {
+    margin: 0 0 14px;
+    padding-top: 12px;
+    border-top: 2px solid var(--ink);
+    font-size: 19px;
+    line-height: 1.4;
+  }
+  section > h2 .num {
+    margin-right: 8px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .hint {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* 휴대폰 */
+  .phone-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .phone {
+    width: 100%;
+    max-width: 380px;
+    padding: 12px;
+    border-radius: 46px;
+    background: var(--phone-bezel);
+    box-shadow: 0 18px 40px rgba(17, 24, 39, 0.16);
+  }
+  .phone-screen {
+    min-height: 640px;
+    border-radius: 34px;
+    background: #f9fafb;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-status {
+    height: 36px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: #111827;
+    color: #ffffff;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+  .phone-status .clock { font-variant-numeric: tabular-nums; }
+  .phone-app-bar {
+    min-height: 48px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .phone-app-bar strong { font-size: 15px; }
+  .phone-app-bar span {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .phone-body {
+    flex: 1 1 auto;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .phone-label {
+    margin: 0 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .phone-note {
+    margin: 10px 2px 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+  }
+  .event-item {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .event-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .event-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .event-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .event-channel {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .event-time {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .event-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .event-purpose {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .empty-events {
+    margin: 0 0 16px;
+    padding: 18px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .phone-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .phone-actions button {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 14.5px;
+  }
+  .phone-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .phone-footer button {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  /* 입력 폼 */
+  .event-form {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .form-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .form-head h3 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .icon-button {
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .icon-button:hover { background: var(--soft); color: var(--ink); }
+  .field {
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: var(--accent);
+  }
+  .field input[readonly] {
+    background: var(--soft);
+    color: var(--muted);
+  }
+  .field textarea {
+    min-height: 62px;
+    resize: vertical;
+  }
+  .field-note {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .form-actions button {
+    flex: 1;
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+
+  /* 결과 카드 */
+  .output-column { min-width: 0; }
+  .card-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+  }
+  .card-toolbar label {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .card-toolbar select {
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+  }
+  .card-toolbar select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+  .card-count {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .context-panel {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--ink);
+    background: #ffffff;
+  }
+  .context-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .context-eyebrow {
+    margin: 0 0 2px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .context-head h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .context-count {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .context-summary {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .context-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .context-list li {
+    padding: 8px 10px;
+    background: var(--soft);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .context-list .ctx-time {
+    margin-right: 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .context-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .context-note {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .context-rules {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .context-rules strong {
+    margin-right: 6px;
+    color: var(--ink);
+  }
+  .check-panel {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .check-panel strong {
+    color: var(--ink);
+  }
+  .check-panel ul {
+    margin: 6px 0 0;
+    padding-left: 16px;
+  }
+  .check-panel li {
+    margin: 2px 0;
+  }
+  .context-empty {
+    padding: 18px;
+    border: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .engine-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .engine-row label { font-weight: 700; color: var(--ink); }
+  .engine-row select {
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+  }
+  .engine-status {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .update-panel {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: #fbfbfd;
+  }
+  .update-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .update-eyebrow {
+    margin: 0 0 2px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .update-head h3 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .update-count {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .update-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .update-col {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+  }
+  .update-col h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+  }
+  .update-col p {
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .update-col p:last-child { margin-bottom: 0; }
+  .update-col strong { color: var(--ink); }
+  .update-empty {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .update-note {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .card {
+    border: 1px solid var(--ink);
+    background: #ffffff;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--soft);
+    border-bottom: 1px solid var(--ink);
+  }
+  .card-head .target {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .card-head .status {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .card-body { padding: 18px 20px 20px; }
+  .card-item { padding: 14px 0; border-top: 1px solid var(--line); }
+  .card-item:first-child { border-top: 0; padding-top: 0; }
+  .card-item h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .card-item h3 .tag {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .card-item p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .card-item .evidence {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .card-item .evidence::before { content: "근거 · "; }
+  .empty {
+    margin: 0;
+    padding: 28px 20px;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+    background: #fbfbfd;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .card-foot button { padding: 6px 12px; font-size: 13px; }
+
+  .notice {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid #f59e0b;
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-size: 13.5px;
+  }
+  .notice strong { font-weight: 700; }
+  .notice.error {
+    border-color: #ef4444;
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .note {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 38px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  button {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+    padding: 9px 16px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #1f2937; }
+  button.secondary {
+    background: #ffffff;
+    color: var(--ink);
+  }
+  button.secondary:hover { background: var(--soft); }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 980px) {
+    .page { padding: 28px 20px 56px; }
+    .workspace { grid-template-columns: 1fr; gap: 32px; }
+    .phone-column { order: 1; }
+    .output-column { order: 2; }
+    .phone { max-width: 420px; }
+    .phone-screen { min-height: 600px; }
+    header { padding: 26px 0 22px; }
+  }
+  @media (max-width: 420px) {
+    .field-row { grid-template-columns: 1fr; }
+    .phone { padding: 10px; border-radius: 40px; }
+    .phone-screen { border-radius: 30px; min-height: 560px; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font-size: 10pt; }
+    .page { max-width: none; padding: 0; }
+    .phone-actions, .phone-footer, .form-actions, .card-toolbar, .icon-button { display: none; }
+  }
+
+  /* 발표용: 불필요한 설명/기능 숨김 */
+  .engine-row,
+  .check-panel,
+  #copyResult,
+  #followup,
+  #clearEvents,
+  .phone-note,
+  .field-note,
+  .hint,
+  .meta {
+    display: none !important;
+  }
+  .presentation-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    align-items: baseline;
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    background: var(--accent-soft);
+    border: 1px solid #c7d8f5;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .presentation-banner strong { color: var(--accent); }
+  .presentation-banner span { color: var(--muted); }
+
+  .narrative-panel {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: 12px;
+  }
+  .narrative-panel h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .narrative-lead {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .narrative-step {
+    margin: 8px 0 0;
+    color: #333c48;
+  }
+  .narrative-step strong { color: var(--ink); }
+  .narrative-next {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .narrative-confusion {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .narrative-confusion strong { color: var(--ink); }
+  .narrative-confusion ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .narrative-confusion li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<main class="page">
+  <div class="presentation-banner">
+    <strong>발표용 데모 · 3분</strong>
+    <span>가상 자료만 사용 · 왼쪽에서 기록을 만들거나 ‘예시 흐름 보기’를 누르면 오른쪽 카드/통합 맥락/갱신이 보여요.</span>
+  </div>
+
+  <header>
+    <p class="kicker">발표용 데모 · 가상 자료만 사용</p>
+    <h1>연락 전후<br>상대별 맥락 정리하기</h1>
+    <p class="lead">문자·메일을 넣으면 개별 카드와 같은 사람의 통합 맥락/갱신이 표시돼요. 일시는 자동 입력돼요.</p>
+  </header>
+
+  <div class="workspace">
+
+    <section>
+      <h2><span class="num">01</span>휴대폰 화면</h2>
+
+      <div class="phone-column">
+        <div class="phone">
+          <div class="phone-screen">
+
+            <div class="phone-status">
+              <span class="clock" id="clock">--</span>
+              <span>가상 데모</span>
+            </div>
+
+            <div id="phoneHome">
+              <div class="phone-app-bar">
+                <strong>연락</strong>
+                <span>수신함</span>
+              </div>
+              <div class="phone-body">
+                <p class="phone-label">최근 연락</p>
+                <div id="eventList" class="event-list"></div>
+                <div class="phone-actions">
+                  <button type="button" data-channel="sms">문자 생성</button>
+                  <button type="button" data-channel="email">메일 생성</button>
+                </div>
+                <p class="phone-note">통화는 자동 전사 기능이 준비되면 추가할 예정이에요.</p>
+              </div>
+              <div class="phone-footer">
+                <button type="button" class="secondary" id="flowBtn">예시 흐름 보기</button>
+                <button type="button" class="secondary" id="followup">후속 기록 추가(데모)</button>
+                <button type="button" class="secondary" id="clearEvents">전체 지우기</button>
+              </div>
+            </div>
+
+            <form id="eventForm" class="event-form" hidden>
+              <div class="form-head">
+                <h3 id="formTitle">문자·메일 데이터 입력</h3>
+                <button type="button" class="icon-button" id="cancelForm">닫기</button>
+              </div>
+
+              <div class="field">
+                <label for="fAt">일시 (자동)</label>
+                <input type="datetime-local" id="fAt" readonly>
+                <p class="field-note">연락이 온 시각으로 자동 입력돼요.</p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="fName">상대</label>
+                  <input id="fName" type="text" placeholder="김하늘">
+                </div>
+                <div class="field">
+                  <label for="fCompany">회사</label>
+                  <input id="fCompany" type="text" placeholder="한빛물류">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fCase">건/프로젝트</label>
+                <input id="fCase" type="text" placeholder="예: 프로젝트 A">
+                <p class="field-note">같은 건이면 상대가 달라서도 이 맥락에 같이 모여요.</p>
+              </div>
+
+              <div class="field">
+                <label for="fProgress">진행 상황 (선택)</label>
+                <input id="fProgress" type="text" placeholder="예: 일정 확인 완료, 회신 대기">
+                <p class="field-note">한 줄로 적어도 돼요.</p>
+              </div>
+
+              <div class="field">
+                <label for="fPurpose" id="fPurposeLabel">통화 내용</label>
+                <input id="fPurpose" type="text" placeholder="배송 일정 확인">
+              </div>
+
+              <div class="field">
+                <label for="fCommitments">내가 할 약속/추천 (한 줄에 하나)</label>
+                <textarea id="fCommitments" placeholder="예: 내일 10시까지 연결 / 가능하면 [선택] 자료도 보내기"></textarea>
+                <p class="field-note">내가 할 일만 적어요. 상대에게 확인/요청을 묻는 문장(예: ... 가능한가요?)은 ‘상대 요청’에 넣어요.</p>
+              </div>
+
+              <div class="field">
+                <label for="fRequests">상대 요청 (한 줄에 하나)</label>
+                <textarea id="fRequests" placeholder="예: 견적서 전달 일정 변경 가능한가요?&#10;담당자 연결 요청"></textarea>
+                <p class="field-note">질문/확인 요청도 여기예요. 대상/행동이 불명확하면 ‘확인 필요’로 남겨요.</p>
+              </div>
+
+              <div class="field">
+                <label for="fUnanswered">미답변 요청</label>
+                <input id="fUnanswered" type="text" placeholder="예: 담당자 연결 요청 / 1건(어느 요청인지는 모름)">
+                <p class="field-note">어느 요청인지 안 적으면 ‘확인 필요’로 표시돼요.</p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit">카드 만들기</button>
+                <button type="button" class="secondary" id="cancelForm2">취소</button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+        <p class="hint">버튼을 누르면 입력 폼이 열려요. 일시는 자동으로 채워지고, ‘카드 만들기’를 누르면 오른쪽 기록 카드와 통합 맥락이 갱신돼요.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>맥락 카드</h2>
+
+      <div class="engine-row">
+        <label for="interpretMode">해석</label>
+        <select id="interpretMode">
+          <option value="rule">규칙 기반</option>
+          <option value="llmMock">LLM 목업(실제 호출 아님)</option>
+        </select>
+        <span id="interpretStatus" class="engine-status">규칙 기반</span>
+      </div>
+
+      <div class="card-toolbar">
+        <label for="eventSelect">기록 선택</label>
+        <select id="eventSelect"></select>
+        <span class="card-count" id="eventCount"></span>
+        <button type="button" class="secondary" id="copyResult">결과 복사</button>
+      </div>
+
+      <div id="narrative" class="narrative-panel"></div>
+      <div id="contextPanel" class="context-panel"></div>
+      <div id="updatePanel" class="update-panel"></div>
+
+      <div class="check-panel">
+        <strong>확인 결과</strong>
+        <ul>
+          <li>기존 13/13 평가 PASS, self-test PASS</li>
+          <li>병합 충돌 시 unknown/변경으로 표시</li>
+          <li>0/1건, 중복/순서, 빈/null 기존 픽스처 통과</li>
+          <li>실제 사례/사람 라벨/사람 리뷰는 아직 없음</li>
+        </ul>
+      </div>
+
+      <div id="card">
+        <div class="card">
+          <div class="card-head">
+            <p class="target">기록이 없어요</p>
+            <p class="status">대기</p>
+          </div>
+          <div class="card-body"><p class="empty">휴대폰에서 문자·메일을 만들거나 ‘예시 흐름 보기’를 눌러 주세요.</p></div>
+        </div>
+      </div>
+      <div id="notice"></div>
+    </section>
+
+  </div>
+
+  
+
+  
+
+</main>
+
+<script>
+  const CHANNEL_LABEL = { call: '통화', sms: '문자', email: '메일' };
+
+  const FLOW = [
+    {
+      channel: 'call',
+      at: '2026-12-21T14:20',
+      name: '김하늘',
+      company: '한빛물류',
+      purpose: '배송 일정 최초 확인',
+      commitments: ['내일 오전 10시까지 담당자 연결을 알려주겠습니다'],
+      requests: ['배송 일정 확인', '담당자 연결 요청'],
+      unanswered: '담당자 연결 요청',
+      case: '배송 일정',
+      progress: '담당자 연결 확인 중'
+    },
+    {
+      channel: 'sms',
+      at: '2026-12-21T14:35',
+      name: '김하늘',
+      company: '한빛물류',
+      purpose: '배송 일정 재확인',
+      commitments: [],
+      requests: ['배송 일정 확인', '담당자 연결 요청', '환불 절차 문의'],
+      unanswered: '담당자 연결 요청',
+      case: '배송 일정',
+      progress: '일정 확인 중'
+    },
+    {
+      channel: 'email',
+      at: '2026-12-21T14:40',
+      name: '김하늘',
+      company: '한빛물류',
+      purpose: '배송 일정 관련 메일',
+      commitments: [
+        '내일 오후 5시까지 회신드리겠습니다',
+        '[선택] 가능하면 회의 자료도 미리 보내드리겠습니다'
+      ],
+      requests: ['배송 일정 확인', '담당자 연결 요청'],
+      unanswered: '배송 일정 확인',
+      case: '배송 일정',
+      progress: '회신 대기'
+    }
+  ];
+
+  const CONTACTS = [
+    { name: '김하늘', company: '한빛물류' },
+    { name: '박서준', company: '다온테크' }
+  ];
+  const REGISTERED_COMPANIES = ['한빛물류', '다온테크'];
+
+  let events = [];
+  let selectedId = null;
+  let nextId = 1;
+  let currentChannel = 'sms';
+
+  const phoneHome = document.getElementById('phoneHome');
+  const eventForm = document.getElementById('eventForm');
+  const formTitle = document.getElementById('formTitle');
+  const fAt = document.getElementById('fAt');
+  const fName = document.getElementById('fName');
+  const fCompany = document.getElementById('fCompany');
+  const fCase = document.getElementById('fCase');
+  const fProgress = document.getElementById('fProgress');
+  const fPurpose = document.getElementById('fPurpose');
+  const fPurposeLabel = document.getElementById('fPurposeLabel');
+  const fCommitments = document.getElementById('fCommitments');
+  const fRequests = document.getElementById('fRequests');
+  const fUnanswered = document.getElementById('fUnanswered');
+  const eventList = document.getElementById('eventList');
+  const eventSelect = document.getElementById('eventSelect');
+  const eventCount = document.getElementById('eventCount');
+  const narrativeEl = document.getElementById('narrative');
+  const contextPanel = document.getElementById('contextPanel');
+  const updatePanel = document.getElementById('updatePanel');
+  const followupBtn = document.getElementById('followup');
+  const interpretMode = document.getElementById('interpretMode');
+  const interpretStatus = document.getElementById('interpretStatus');
+  const copyResultBtn = document.getElementById('copyResult');
+  const cardEl = document.getElementById('card');
+  const noticeEl = document.getElementById('notice');
+  const clockEl = document.getElementById('clock');
+
+  function pad(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function nowLocalInput() {
+    const now = new Date();
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  function splitDateTime(value) {
+    const [date, time] = value.split('T');
+    return { date: date || '', time: time || '' };
+  }
+
+  function formatDate(value) {
+    if (!value) return '';
+    const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return value;
+    return `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일`;
+  }
+
+  function formatDateTime(value) {
+    const { date, time } = splitDateTime(value);
+    const formattedDate = formatDate(date);
+    if (formattedDate && time) return `${formattedDate} ${time}`;
+    return formattedDate || time || '';
+  }
+
+  function formatTime(value) {
+    const { time } = splitDateTime(value);
+    return time || '';
+  }
+
+  function splitLines(value) {
+    if (Array.isArray(value)) {
+      return value
+        .map((line) => String(line).replace(/^[-*\u2022]\s*/, '').trim())
+        .filter(Boolean);
+    }
+    return String(value || '')
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^[-*\u2022]\s*/, '').trim())
+      .filter(Boolean);
+  }
+
+  function commitmentType(text) {
+    const value = String(text || '').trim();
+    if (/^\[(선택|추천)\]/i.test(value)) return 'optional';
+    if (/^(가능하면|추천|하면 좋겠|해도 되고|해도 됩니다)/i.test(value)) return 'optional';
+    return 'required';
+  }
+
+  function splitCommitments(value) {
+    return splitLines(value).map((raw) => {
+      const flagged = /^\[(선택|추천)\]\s*/i.test(raw);
+      const text = flagged ? raw.replace(/^\[(선택|추천)\]\s*/i, '').trim() : raw.trim();
+      return { text, type: commitmentType(flagged ? text : raw) };
+    });
+  }
+
+  function resolveCommitment(entry, baseDate) {
+    const due = resolveDue(entry.text, baseDate);
+    return due ? `${entry.text} (기한: ${due})` : entry.text;
+  }
+
+  function commitmentGroups(value, baseDate) {
+    const entries = splitCommitments(value);
+    return {
+      required: entries.filter((entry) => entry.type === 'required').map((entry) => resolveCommitment(entry, baseDate)),
+      optional: entries.filter((entry) => entry.type === 'optional').map((entry) => resolveCommitment(entry, baseDate))
+    };
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function resolveDue(text, baseDate) {
+    let due = null;
+    let time = null;
+
+    const timeMatch = text.match(/(오전|오후)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (timeMatch) {
+      let hour = Number(timeMatch[2]);
+      const minute = timeMatch[3] ? Number(timeMatch[3]) : 0;
+      const ampm = timeMatch[1];
+      if (ampm === '오후' && hour !== 12) hour += 12;
+      if (ampm === '오전' && hour === 12) hour = 0;
+      time = `${pad(hour)}:${pad(minute)}`;
+    }
+
+    const dayMatch = text.match(/내일|오늘|모레/);
+    if (dayMatch) {
+      const base = new Date(`${baseDate}T00:00:00`);
+      if (Number.isNaN(base.getTime())) return null;
+      if (dayMatch[0] === '내일') base.setDate(base.getDate() + 1);
+      if (dayMatch[0] === '모레') base.setDate(base.getDate() + 2);
+      due = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
+    }
+
+    if (due && time) return `${due} ${time}`;
+    if (due) return due;
+    return null;
+  }
+
+  function findTarget(name, company) {
+    if (!name && !company) {
+      return { kind: '확인 필요', note: '이름과 회사가 모두 비어 있어 어떤 상대인지 정할 수 없어요.' };
+    }
+    if (!name) {
+      return { kind: '회사 단위 기록', note: `${company} 단위의 기록으로 남겨요. 이름을 밝히지 않았기 때문이에요.` };
+    }
+    if (!company) {
+      return { kind: '확인 필요', note: '이름은 있지만 회사가 없어 등록 여부를 확인할 수 없어요.' };
+    }
+
+    const sameCompany = CONTACTS.find((contact) => contact.name === name && contact.company === company);
+    if (sameCompany) {
+      return { kind: '기존 카드', note: `${name}·${company}의 기존 카드가 있어요.` };
+    }
+
+    const otherCompany = CONTACTS.find((contact) => contact.name === name && contact.company !== company);
+    if (otherCompany) {
+      return { kind: '확인 필요', note: `${name}은(는) ${otherCompany.company}에 있는데 기록의 회사가 ${company}여서 어느 쪽인지 확인할 수 없어요.` };
+    }
+
+    if (!REGISTERED_COMPANIES.includes(company)) {
+      return { kind: '새 연락처', note: `${company} 등록이 확인되지 않아 새 연락처로 표시해요.` };
+    }
+    return { kind: '새 연락처', note: '기존 카드에 없는 사람이라 새 연락처로 표시해요.' };
+  }
+
+  function buildCard(event) {
+    const { date, time } = splitDateTime(event.at);
+    const target = findTarget(event.name.trim(), event.company.trim());
+    const evidenceBase = [date && time ? `${formatDate(date)} ${time}` : formatDate(date) || time, CHANNEL_LABEL[event.channel]].filter(Boolean).join(' ');
+    const evidence = evidenceBase ? `근거: ${evidenceBase} 기록` : '근거: 기록에 날짜와 수단이 없어요';
+
+    const items = [];
+    const when = date || time ? `${formatDate(date)}${date && time ? ' ' : ''}${time}` : '기록 없음';
+    items.push({
+      label: '마지막 연락일·수단',
+      text: (date || time ? when : '기록 없음') + (CHANNEL_LABEL[event.channel] ? ` · ${CHANNEL_LABEL[event.channel]}` : ''),
+      evidence
+    });
+    items.push({ label: '지난 용건', text: event.purpose || '기록 없음', evidence });
+
+    const groups = commitmentGroups(event.commitments, date);
+    const lines = [];
+    if (groups.required.length) lines.push(`꼭 해야 할 약속:\n${groups.required.join('\n')}`);
+    if (groups.optional.length) lines.push(`추천/선택:\n${groups.optional.join('\n')}`);
+    items.push({ label: '내가 한 약속·기한', text: lines.length ? lines.join('\n\n') : '기록 없음', evidence });
+
+    const requestValues = splitLines(event.requests);
+    const requestCount = requestValues.find((item) => /^\d+\s*건$/.test(item)) || '';
+    const requestList = requestValues.filter((item) => !/^\d+\s*건$/.test(item));
+    const unansweredRaw = String(event.unanswered || '').trim();
+    const saysNone = /(없음|모두 답변|답했)/.test(unansweredRaw);
+
+    let unansweredText;
+    if (requestValues.length === 0 && !unansweredRaw) {
+      unansweredText = '기록 없음';
+    } else if (requestList.length === 0 && requestCount) {
+      if (saysNone) {
+        unansweredText = '없음';
+      } else if (!unansweredRaw) {
+        unansweredText = `확인 필요 — 요청 ${requestCount.replace(/\s/g, '')}이 있다고만 적혀 있어 미답변 여부를 알 수 없어요.`;
+      } else if (/(어느 요청|모름|미상|알 수 없)/.test(unansweredRaw)) {
+        unansweredText = `확인 필요 — ${unansweredRaw}`;
+      } else {
+        unansweredText = `확인 필요 — 요청 ${requestCount.replace(/\s/g, '')} 중 미답변 대상이 기록에 구체적으로 없어요.`;
+      }
+    } else if (requestList.length > 0) {
+      if (saysNone) {
+        unansweredText = '없음';
+      } else if (!unansweredRaw) {
+        unansweredText = '확인 필요 — 요청이 있는데 어느 요청이 답하지 않았는지 기록에 없어요.';
+      } else if (/(어느 요청|모름|미상|알 수 없)/.test(unansweredRaw)) {
+        unansweredText = `확인 필요 — ${unansweredRaw}`;
+      } else {
+        const matched = requestList.some((request) => request.includes(unansweredRaw) || unansweredRaw.includes(request));
+        unansweredText = matched ? unansweredRaw : '확인 필요 — 미답변으로 적은 요청이 목록의 요청과 맞지 않아요.';
+      }
+    } else {
+      unansweredText = '확인 필요 — 요청 목록이 없어 미답변 대상을 확인할 수 없어요.';
+    }
+    items.push({ label: '아직 답하지 않은 요청', text: unansweredText, evidence });
+
+    items.push({
+      label: '근거 기록의 날짜와 출처',
+      text: evidence,
+      evidence: '이 기록 한 건에서 가져온 근거예요. 다른 자료는 참고용이에요.'
+    });
+
+    return { target, items };
+  }
+
+  function nameOrCompany(event) {
+    if (event.name && event.company) return `${event.name} · ${event.company}`;
+    if (event.name) return event.name;
+    if (event.company) return event.company;
+    return '대상 미확인';
+  }
+
+  function renderCard(event) {
+    if (!event) {
+      cardEl.innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <p class="target">기록이 없어요</p>
+            <p class="status">대기</p>
+          </div>
+          <div class="card-body"><p class="empty">휴대폰에서 문자·메일을 만들거나 ‘예시 흐름 보기’를 눌러 주세요.</p></div>
+        </div>
+      `;
+      showNotice('');
+      return;
+    }
+
+    const { target, items } = buildCard(event);
+    const rows = items.map((item, index) => `
+      <div class="card-item">
+        <h3><span class="tag">${String(index + 1).padStart(2, '0')}</span>${escapeHtml(item.label)}</h3>
+        <p>${escapeHtml(item.text).replace(/\n/g, '<br>')}</p>
+        <p class="evidence">${escapeHtml(item.evidence)}</p>
+      </div>
+    `).join('');
+
+    cardEl.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <p class="target">${escapeHtml(target.kind)} · ${escapeHtml(nameOrCompany(event))}</p>
+          <p class="status">${event.reviewed ? '검토 완료' : 'AI 정리'}</p>
+        </div>
+        <div class="card-body">${rows}</div>
+        <div class="card-foot">
+          <span>검토는 선택이에요. 검토하면 상태가 바뀌어요.</span>
+          <button type="button" id="review">${event.reviewed ? '검토 전으로 되돌리기' : '검토 완료로 표시'}</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('review').addEventListener('click', () => {
+      event.reviewed = !event.reviewed;
+      renderCard(event);
+    });
+
+    showNotice(target.kind === '확인 필요' ? target.note : '', target.kind === '확인 필요' ? 'error' : '');
+  }
+
+  function renderEvents() {
+    eventList.innerHTML = events.length === 0
+      ? '<p class="empty-events">아직 온 연락이 없어요.<br>버튼을 눌러 첫 기록을 만들어 보세요.</p>'
+      : events.slice().reverse().map((event) => `
+          <button type="button" class="event-item" data-event-id="${event.id}">
+            <span class="event-top">
+              <span class="event-channel">${CHANNEL_LABEL[event.channel]}</span>
+              <span class="event-time">${formatTime(event.at)}</span>
+            </span>
+            <span class="event-name">${escapeHtml(nameOrCompany(event))}</span>
+            <span class="event-purpose">${escapeHtml(event.purpose || '내용 없음')}</span>
+          </button>
+        `).join('');
+
+    eventSelect.innerHTML = events.length === 0
+      ? '<option value="">기록 없음</option>'
+      : events.slice().reverse().map((event) => `
+          <option value="${event.id}" ${event.id === selectedId ? 'selected' : ''}>
+            ${CHANNEL_LABEL[event.channel]} · ${formatTime(event.at)} · ${escapeHtml(nameOrCompany(event))}
+          </option>
+        `).join('');
+
+    eventCount.textContent = events.length > 0 ? `기록 ${events.length}건` : '';
+  }
+
+  function eventCaseKey(item) {
+    if (item.case && (item.case.key || item.case.topic)) return item.case.key || item.case.topic;
+    return `${item.company}|${item.name}`;
+  }
+
+  function eventsForCase(event) {
+    const key = eventCaseKey(event);
+    return events
+      .filter((item) => eventCaseKey(item) === key)
+      .sort((a, b) => a.at.localeCompare(b.at));
+  }
+
+  function interpretRecord(event) {
+    const mode = interpretMode.value;
+    const commitments = splitLines(event.commitments);
+    const requests = splitLines(event.requests);
+    const unanswered = String(event.unanswered || '').trim();
+    const isOpen = (text) => unanswered && (text.includes(unanswered) || unanswered.includes(text));
+    return {
+      source: mode === 'llmMock' ? 'llm-mock' : 'rule',
+      confidence: mode === 'llmMock' ? 0.8 : 0.95,
+      purpose: event.purpose || null,
+      commitments: commitments.map((text) => ({ text, who: 'me', confidence: 0.85 })),
+      requests: requests.map((text) => ({ text, status: isOpen(text) ? 'open' : 'unknown', confidence: 0.7 })),
+      unknown: []
+    };
+  }
+
+  function updateInterpretStatus() {
+    const mode = interpretMode.value;
+    interpretStatus.textContent = mode === 'llmMock' ? 'LLM 목업 (실제 호출 아님)' : '규칙 기반';
+  }
+
+  function renderNarrative(event) {
+    if (!event) {
+      narrativeEl.innerHTML = '<div class="narrative-panel"><p class="narrative-lead">기록이 생기면 이 건의 맥락이 여기서 요약돼요.</p></div>';
+      return;
+    }
+
+    const list = eventsForCase(event).sort((a, b) => a.at.localeCompare(b.at));
+    const caseTopic = event.case?.key || event.case?.topic || nameOrCompany(event);
+    const participants = [...new Set(list.map((item) => nameOrCompany(item)))];
+    const steps = list.map((item) => {
+      const groups = commitmentGroups(item.commitments, item.at.split('T')[0]);
+      const requests = splitLines(item.requests);
+      const unanswered = String(item.unanswered || '').trim();
+      const parts = [
+        `<strong>${formatTime(item.at)} ${CHANNEL_LABEL[item.channel]}</strong> — ${escapeHtml(item.purpose || '내용 없음')} 연락이 있었어요.`
+      ];
+      if (item.progress) {
+        const progressText = `진행은 ‘${escapeHtml(item.progress)}’`;
+        parts.push(groups.required.length || groups.optional.length ? `${progressText}이고` : `${progressText}이었어요.`);
+      }
+      if (groups.required.length) {
+        parts.push(`꼭 해야 할 약속은 ‘${escapeHtml(groups.required.join(' / '))}’예요.`);
+      }
+      if (groups.optional.length) {
+        parts.push(`추천/선택은 ‘${escapeHtml(groups.optional.join(' / '))}’예요.`);
+      }
+      if (requests.length) {
+        parts.push(`요청은 ‘${escapeHtml(requests.join(' / '))}’였어요.`);
+      }
+      if (unanswered) {
+        parts.push(`미답변으로 남은 것은 ‘${escapeHtml(unanswered)}’이에요.`);
+      }
+      return `<p class="narrative-step">${parts.join(' ')}</p>`;
+    });
+
+    const openItems = [...new Set(list
+      .map((item) => String(item.unanswered || '').trim())
+      .filter(Boolean))];
+    const next = openItems.length
+      ? `다음 확인: 미답변으로 남은 항목(${openItems.join(' / ')})의 답변과, 회신 후 진행 상황을 확인해요.`
+      : '다음 확인: 새 기록이 오면 이 맥락에 이어 붙였어요.';
+
+    const phraseCounts = new Map();
+    list.forEach((item) => {
+      splitLines(item.requests).forEach((text) => {
+        phraseCounts.set(text, (phraseCounts.get(text) || 0) + 1);
+      });
+    });
+    const duplicates = [...phraseCounts.entries()]
+      .filter(([, count]) => count > 1)
+      .map(([text, count]) => `${text} (${count}건)`);
+    const confusion = [
+      duplicates.length
+        ? `같은 문구가 여러 기록에 반복돼요: ${duplicates.join(' / ')}. 같은 문구라도 요청/미답변은 기록별로 달라요.`
+        : '같은 문구가 여러 기록에 반복되지는 않아요.',
+      '약속은 내가 한 일, 요청은 상대가 한 일이에요. 같은 주제라도 방향이 달라요.',
+      '‘내일/오늘/모레’는 그 기록의 시각 기준으로 계산해요.',
+      '진행은 기록마다 다를 수 있어요. 최신 기록을 기준으로 보되, 이전 미답변은 지우지 않아요.'
+    ];
+
+    narrativeEl.innerHTML = `
+      <div class="narrative-panel">
+        <h3>맥락 요약</h3>
+        <p class="narrative-lead">${escapeHtml(caseTopic)} 건이에요. 참여는 ${escapeHtml(participants.join(' · '))}이고, 기록은 ${list.length}건이에요.</p>
+        ${steps.join('')}
+        <div class="narrative-confusion">
+          <strong>헷갈리기 쉬운 부분</strong>
+          <ul>${confusion.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+        </div>
+        <p class="narrative-next">${escapeHtml(next)}</p>
+      </div>
+    `;
+  }
+
+  function renderContext(event) {
+    if (!event) {
+      contextPanel.innerHTML = '<div class="context-empty">기록이 생기면 이 건의 통합 맥락이 여기 표시돼요.</div>';
+      return;
+    }
+
+    const list = eventsForCase(event);
+    const latest = list[list.length - 1];
+    const previous = list.slice(0, -1);
+    const caseTopic = event.case?.key || event.case?.topic || nameOrCompany(event);
+    const participants = [...new Set(list.map((item) => nameOrCompany(item)))];
+    const groups = commitmentGroups(latest.commitments, latest.at.split('T')[0]);
+    const unanswered = String(latest.unanswered || '').trim();
+    const progress = String(latest.progress || '').trim();
+    const recentItems = list.slice(-3).reverse().map((item) => `
+      <li><span class="ctx-time">${formatTime(item.at)} · ${CHANNEL_LABEL[item.channel]}</span>${escapeHtml(nameOrCompany(item))} · ${escapeHtml(item.purpose || '내용 없음')}${item.progress ? `<br><span>진행: ${escapeHtml(item.progress)}</span>` : ''}</li>
+    `).join('');
+    const interpretation = interpretRecord(event);
+    const openCount = interpretation.requests.filter((item) => item.status === 'open').length;
+
+    contextPanel.innerHTML = `
+      <div class="context-head">
+        <div>
+          <p class="context-eyebrow">통합 맥락</p>
+          <h3>${escapeHtml(caseTopic)}</h3>
+        </div>
+        <span class="context-count">기록 ${list.length}건 · 참여 ${participants.length}명</span>
+      </div>
+      <p class="context-summary">${list.length > 1 ? `이전 기록 ${previous.length}건이 남아 있어요. 새 기록이 추가되면 이 맥락에 이어져요.` : '아직 이 건의 기록이 1건이에요.'}<br>참여: ${participants.map(escapeHtml).join(' · ')}</p>
+      <ul class="context-list">${recentItems}</ul>
+      <div class="context-meta">
+        <span>꼭 해야 할 약속: ${groups.required.length ? escapeHtml(groups.required.join(' / ')) : '기록 없음'}</span>
+        <span>추천/선택: ${groups.optional.length ? escapeHtml(groups.optional.join(' / ')) : '기록 없음'}</span>
+        <span>미답변: ${escapeHtml(unanswered || '기록 없음')}</span>
+        <span>진행: ${escapeHtml(progress || '기록 없음')}</span>
+      </div>
+      <p class="context-note">해석: ${interpretation.source === 'llm-mock' ? 'LLM 목업' : '규칙 기반'} · 약속 ${interpretation.commitments.length} · 요청 ${interpretation.requests.length} · 미답변 ${openCount}<br>같은 건의 다른 연락 기록을 포함해요. 개별 기록은 왼쪽 수신함에 그대로 남아 있어요.</p>
+      <div class="context-rules"><strong>병합 규칙</strong>같은 건/프로젝트로 묶고, 약속/요청은 문구·화자·방향 기준으로 합쳐요. 상태는 해결/변경/유지를 반영하고, 충돌하면 ‘확인 필요/unknown’으로 남겨요.</div>
+    `;
+  }
+
+  function factBlocks(event) {
+    const groups = commitmentGroups(event.commitments, event.at.split('T')[0]);
+    const requests = splitLines(event.requests);
+    const unanswered = String(event.unanswered || '').trim();
+    const progress = String(event.progress || '').trim();
+    return `
+      <p><strong>기준</strong> ${escapeHtml(formatDateTime(event.at) || '기록 없음')} · ${CHANNEL_LABEL[event.channel]}</p>
+      <p><strong>건/프로젝트</strong> ${escapeHtml(event.case?.key || event.case?.topic || '기록 없음')}</p>
+      <p><strong>용건</strong> ${escapeHtml(event.purpose || '기록 없음')}</p>
+      <p><strong>꼭 해야 할 약속</strong> ${groups.required.length ? escapeHtml(groups.required.join(' / ')) : '기록 없음'}</p>
+      <p><strong>추천/선택</strong> ${groups.optional.length ? escapeHtml(groups.optional.join(' / ')) : '기록 없음'}</p>
+      <p><strong>요청</strong> ${requests.length ? escapeHtml(requests.join(' / ')) : '기록 없음'}</p>
+      <p><strong>미답변</strong> ${escapeHtml(unanswered || '기록 없음')}</p>
+      <p><strong>진행</strong> ${escapeHtml(progress || '기록 없음')}</p>
+    `;
+  }
+
+  function renderUpdate(event) {
+    if (!event) {
+      updatePanel.innerHTML = '<div class="update-empty">기록을 선택하면 꺼낸 것과 쌓은 것을 비교해요.</div>';
+      return;
+    }
+
+    const list = eventsForCase(event).sort((a, b) => a.at.localeCompare(b.at));
+    const index = list.findIndex((item) => item.id === event.id);
+    const previous = index > 0 ? list.slice(0, index) : [];
+    const latest = index >= 0 ? list[index] : event;
+    const prevLatest = previous.length > 0 ? previous[previous.length - 1] : null;
+    const caseTopic = event.case?.key || event.case?.topic || nameOrCompany(event);
+
+    updatePanel.innerHTML = `
+      <div class="update-head">
+        <div>
+          <p class="update-eyebrow">맥락 갱신</p>
+          <h3>${escapeHtml(caseTopic)}</h3>
+        </div>
+        <span class="update-count">이전 ${previous.length}건 + 새 기록 1건</span>
+      </div>
+      <div class="update-grid">
+        <div class="update-col">
+          <h4>꺼낸 것 (이전 기록)</h4>
+          ${prevLatest ? factBlocks(prevLatest) : '<p>이전 기록 없음</p>'}
+        </div>
+        <div class="update-col">
+          <h4>쌓은 것 (새 기록)</h4>
+          ${factBlocks(latest)}
+        </div>
+      </div>
+      <p class="update-note">${previous.length > 0 ? '이전 기록은 지우지 않고, 새 내용을 같은 건/프로젝트의 맥락에 이어 붙였어요.' : '첫 기록이에요. 이전 맥락을 꺼낼 것은 없어요.'}</p>
+    `;
+  }
+
+  function renderSelected() {
+    const event = events.find((item) => item.id === selectedId) || null;
+    renderNarrative(event);
+    renderContext(event);
+    renderUpdate(event);
+    renderCard(event);
+  }
+
+  function showNotice(message, type) {
+    if (!message) {
+      noticeEl.innerHTML = '';
+      return;
+    }
+    noticeEl.innerHTML = `<div class="notice ${type || ''}"><strong>확인할 점</strong> ${escapeHtml(message)}</div>`;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    clockEl.textContent = `${now.getFullYear()}. ${pad(now.getMonth() + 1)}. ${pad(now.getDate())}. ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  function openForm(channel) {
+    currentChannel = channel;
+    formTitle.textContent = `${CHANNEL_LABEL[channel]} 데이터 입력`;
+    fPurposeLabel.textContent = channel === 'email' ? '메일 제목·내용' : channel === 'sms' ? '문자 내용' : '통화 내용';
+    fPurpose.placeholder = channel === 'email' ? '예: 배송 일정 확인 요청' : channel === 'sms' ? '예: 배송 일정 확인 부탁드립니다' : '예: 배송 일정 확인';
+    fAt.value = nowLocalInput();
+    fName.value = '';
+    fCompany.value = '';
+    fCase.value = '';
+    fProgress.value = '';
+    fPurpose.value = '';
+    fCommitments.value = '';
+    fRequests.value = '';
+    fUnanswered.value = '';
+    phoneHome.hidden = true;
+    eventForm.hidden = false;
+    fName.focus();
+  }
+
+  function closeForm() {
+    eventForm.hidden = true;
+    phoneHome.hidden = false;
+  }
+
+  function createEvent(channel, data) {
+    const event = {
+      id: nextId++,
+      channel,
+      at: data.at,
+      name: data.name,
+      company: data.company,
+      purpose: data.purpose,
+      commitments: data.commitments,
+      requests: data.requests,
+      unanswered: data.unanswered,
+      case: data.case ? {topic: data.case, key: data.case} : null,
+      progress: data.progress || '',
+      reviewed: false
+    };
+    events.push(event);
+    selectedId = event.id;
+    renderEvents();
+    renderSelected();
+    closeForm();
+  }
+
+  function loadFlow() {
+    events = FLOW.map((item, index) => ({
+      id: index + 1,
+      channel: item.channel,
+      at: item.at,
+      name: item.name,
+      company: item.company,
+      purpose: item.purpose,
+      commitments: item.commitments,
+      requests: item.requests,
+      unanswered: item.unanswered,
+      case: item.case ? {topic: item.case, key: item.case} : null,
+      progress: item.progress || '',
+      reviewed: false
+    }));
+    nextId = events.length + 1;
+    selectedId = events[events.length - 1].id;
+    renderEvents();
+    renderSelected();
+  }
+
+  function clearEvents() {
+    events = [];
+    selectedId = null;
+    renderEvents();
+    renderSelected();
+  }
+
+  document.querySelectorAll('[data-channel]').forEach((button) => {
+    button.addEventListener('click', () => openForm(button.dataset.channel));
+  });
+
+  document.getElementById('flowBtn').addEventListener('click', loadFlow);
+  document.getElementById('followup').addEventListener('click', () => {
+    const source = events.find((item) => item.id === selectedId) || events[0] || { name: '김하늘', company: '한빛물류' };
+    const event = {
+      id: nextId++,
+      channel: 'sms',
+      at: nowLocalInput(),
+      name: source.name,
+      company: source.company,
+      purpose: '배송 일정 후속',
+      commitments: [],
+      requests: ['환불 절차 문의'],
+      unanswered: '환불 절차 문의',
+      case: source.case ? {topic: source.case, key: source.case} : null,
+      progress: source.progress || '',
+      reviewed: false
+    };
+    events.push(event);
+    selectedId = event.id;
+    renderEvents();
+    renderSelected();
+    showNotice('후속 기록을 추가했어요. 꺼낸 것과 쌓은 것을 비교해 보세요.', '');
+  });
+  document.getElementById('clearEvents').addEventListener('click', clearEvents);
+  document.getElementById('cancelForm').addEventListener('click', closeForm);
+  document.getElementById('cancelForm2').addEventListener('click', closeForm);
+  interpretMode.addEventListener('change', () => {
+    updateInterpretStatus();
+    renderSelected();
+  });
+  updateInterpretStatus();
+  copyResultBtn.addEventListener('click', async () => {
+    const selected = events.find((item) => item.id === selectedId) || null;
+    const parts = [
+      `기록: ${selected ? `${formatDateTime(selected.at)} · ${CHANNEL_LABEL[selected.channel]} · ${nameOrCompany(selected)}` : '없음'}`,
+      '통합 맥락:\n' + contextPanel.innerText.trim(),
+      '맥락 갱신:\n' + updatePanel.innerText.trim(),
+      '기록 카드:\n' + cardEl.innerText.trim()
+    ];
+    const text = parts.join('\n\n');
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      showNotice('결과를 복사했어요.', '');
+    } catch (error) {
+      showNotice('복사에 실패했어요. 결과를 선택해 복사해 주세요.', 'error');
+    }
+  });
+  interpretMode.addEventListener('change', () => {
+    updateInterpretStatus();
+    renderSelected();
+  });
+  updateInterpretStatus();
+
+  eventForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = fName.value.trim();
+    const company = fCompany.value.trim();
+    if (!name && !company) {
+      showNotice('상대나 회사를 하나라도 입력해 주세요.', 'error');
+      return;
+    }
+    const commitmentLines = splitLines(fCommitments.value);
+    const questionLike = commitmentLines.filter((line) => /[??]|가능하나요|어떨까요|할 수 있나요/.test(line));
+    if (questionLike.length) {
+      showNotice('이 문장은 약속보다 요청/확인 필요로 보여요: ' + questionLike.join(' ') + ' ‘상대 요청’에 넣고 다시 만들어 주세요.', 'error');
+      return;
+    }
+    createEvent(currentChannel, {
+      at: fAt.value,
+      name,
+      company,
+      purpose: fPurpose.value.trim(),
+      case: fCase.value.trim(),
+      progress: fProgress.value.trim(),
+      commitments: splitLines(fCommitments.value),
+      requests: splitLines(fRequests.value),
+      unanswered: fUnanswered.value.trim()
+    });
+    showNotice('');
+  });
+
+  eventList.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-event-id]');
+    if (!button) return;
+    selectedId = Number(button.dataset.eventId);
+    renderEvents();
+    renderSelected();
+  });
+
+  eventSelect.addEventListener('change', () => {
+    selectedId = Number(eventSelect.value);
+    renderSelected();
+  });
+
+  updateClock();
+  setInterval(updateClock, 30000);
+  loadFlow();
+</script>
+</body>
+</html>

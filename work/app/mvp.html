@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연락 기록 → 맥락 카드 (수직 슬라이스 1차)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6675;
+    --line: #d8dee7;
+    --accent: #1f5f99;
+    --accent-soft: #e6eff8;
+    --ok: #1c6b45;
+    --ok-soft: #e2f2e8;
+    --warn: #8a5a00;
+    --warn-soft: #fdf0d5;
+    --no: #5b6675;
+    --no-soft: #eceff3;
+    --bad: #9b2c2c;
+    --bad-soft: #fbe6e6;
+    --na: #33475b;
+    --na-soft: #e3e9ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { margin-bottom: 18px; }
+  .eyebrow {
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.3; }
+  .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+  }
+  .badge.mode { background: var(--accent-soft); border-color: #b9d3e8; color: var(--accent); }
+  .badge.status-ai { background: var(--warn-soft); border-color: #e8cd94; color: var(--warn); }
+  .badge.status-review { background: var(--ok-soft); border-color: #a9d6ba; color: var(--ok); }
+  .badge.saved { background: var(--ok-soft); border-color: #a9d6ba; color: var(--ok); }
+  .badge.unsaved { background: var(--no-soft); border-color: #cfd6de; color: var(--no); }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 14px 0;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 18px; }
+  .review-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .label {
+    margin: 0 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .status-text { margin: 0; font-size: 22px; font-weight: 800; }
+  .status-text.is-review { color: var(--ok); }
+  .status-text.is-ai { color: var(--warn); }
+  .hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 540px; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: #a9b4c1; background: #f8fafc; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #184d7b; }
+  .btn.small { padding: 5px 10px; font-size: 12.5px; }
+  .btn.ghost { background: transparent; }
+  .view-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 18px;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .meta-grid .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .meta-grid .v { font-size: 14px; }
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .save-info { font-size: 13px; color: var(--muted); flex: 1 1 260px; margin: 0; }
+  .save-info strong { color: var(--ink); }
+  .summary-line {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+  .summary-line b { color: var(--accent); }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+  .field textarea { min-height: 74px; resize: vertical; }
+  .field .hint { font-size: 12px; }
+  .form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .error { color: var(--bad); font-size: 13px; margin: 10px 0 0; min-height: 1.4em; }
+  .record-list { display: grid; gap: 8px; }
+  .record-item {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+  .record-item:hover { border-color: #a9b4c1; background: #f8fafc; }
+  .record-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .record-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+  .record-top strong { font-size: 15px; }
+  .record-top span { font-size: 12.5px; color: var(--muted); }
+  .record-purpose { margin: 4px 0 0; font-size: 13.5px; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card.head-ok { border-left-color: #3f9b68; }
+  .card.head-warn { border-left-color: #d69b2b; }
+  .card.head-no { border-left-color: #7b8798; }
+  .card.head-bad { border-left-color: #c05a5a; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; margin-bottom: 10px; }
+  .card-head h3 { flex: 1 1 240px; margin: 0; font-size: 17px; }
+  .status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .st-ok { background: var(--ok-soft); color: var(--ok); }
+  .st-warn { background: var(--warn-soft); color: var(--warn); }
+  .st-no { background: var(--no-soft); color: var(--no); }
+  .st-bad { background: var(--bad-soft); color: var(--bad); }
+  .st-na { background: var(--na-soft); color: var(--na); }
+  .card-item { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .card-item:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+  .card-item h4 { margin: 0 0 4px; font-size: 14px; }
+  .card-item p { margin: 0; font-size: 14px; white-space: pre-line; }
+  .evidence {
+    margin-top: 6px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .context-summary {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 0 0 12px;
+  }
+  .context-summary p { margin: 4px 0; }
+  .context-summary ul { margin: 8px 0 0; padding-left: 18px; }
+  .context-summary li { margin: 6px 0; }
+  .checks { display: grid; gap: 8px; }
+  .check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: baseline;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #fff;
+  }
+  .check-row.pass { border-color: #a9d6ba; background: #f7fcf9; }
+  .check-row.fail { border-color: #e0a8a8; background: #fef8f8; }
+  .check-mark { font-weight: 800; }
+  .check-row.pass .check-mark { color: var(--ok); }
+  .check-row.fail .check-mark { color: var(--bad); }
+  .check-label { font-size: 13.5px; }
+  .check-note { font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">수직 슬라이스 1차 · 실제 기능</p>
+    <h1>연락 기록 → 맥락 카드</h1>
+    <p class="sub">기록을 추가하고, 같은 건의 5항목 카드와 맥락 요약을 확인한 뒤 검토·저장해요. 이메일 자동 연동은 2차예요.</p>
+    <div class="badges">
+      <span class="badge mode">실제 카드</span>
+      <span class="badge status-ai" id="statusBadge">AI 정리</span>
+      <span class="badge unsaved" id="saveBadge">저장 안 됨</span>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">검토 상태와 저장</h2>
+    <div class="review-top">
+      <div>
+        <p class="label">현재 상태</p>
+        <p class="status-text is-ai" id="statusText">AI 정리</p>
+        <p class="hint">내용을 확인한 뒤 ‘검토 완료로 전환’을 눌러요. 전환은 저장돼요.</p>
+      </div>
+      <button type="button" class="btn primary" id="toggleBtn">검토 완료로 전환</button>
+    </div>
+    <div class="meta-grid" id="metaGrid"></div>
+    <div class="save-row">
+      <p class="save-info" id="saveInfo">아직 저장되지 않았어요.</p>
+      <button type="button" class="btn" id="saveBtn">지금 저장</button>
+      <button type="button" class="btn ghost" id="resetBtn">예시로 지우기</button>
+    </div>
+    <p class="summary-line" id="summaryLine"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle">기록 추가</h2>
+    <form id="recordForm" class="form-grid">
+      <div class="field">
+        <label for="name">상대</label>
+        <input id="name" name="name" type="text" placeholder="김하늘">
+      </div>
+      <div class="field">
+        <label for="company">회사</label>
+        <input id="company" name="company" type="text" placeholder="한빛물류">
+      </div>
+      <div class="field">
+        <label for="case">건/프로젝트</label>
+        <input id="case" name="case" type="text" placeholder="예: 배송 일정">
+      </div>
+      <div class="field">
+        <label for="at">일시</label>
+        <input id="at" name="at" type="datetime-local">
+      </div>
+      <div class="field">
+        <label for="purpose">용건</label>
+        <input id="purpose" name="purpose" type="text" placeholder="배송 일정 확인">
+      </div>
+      <div class="field">
+        <label for="progress">진행 상황</label>
+        <input id="progress" name="progress" type="text" placeholder="예: 회신 대기">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="commitments">내가 할 약속/추천 (한 줄에 하나)</label>
+        <textarea id="commitments" name="commitments" placeholder="예: 내일 10시까지 연결 / 가능하면 [선택] 자료도 보내기"></textarea>
+        <p class="hint">`[선택]`, `추천`, `가능하면`, `하면 좋겠`, `해도 되고`로 시작하면 추천/선택, 나머지는 꼭 해야 할 약속이에요.</p>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="requests">상대 요청 (한 줄에 하나)</label>
+        <textarea id="requests" name="requests" placeholder="예: 배송 일정 확인&#10;담당자 연결 요청"></textarea>
+      </div>
+      <div class="field">
+        <label for="unanswered">미답변 요청</label>
+        <input id="unanswered" name="unanswered" type="text" placeholder="예: 담당자 연결 요청">
+      </div>
+      <div class="field">
+        <label for="channel">채널</label>
+        <select id="channel" name="channel">
+          <option value="통화">통화</option>
+          <option value="문자">문자</option>
+          <option value="메일">메일</option>
+          <option value="메모">메모</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">기록 추가</button>
+        <button type="button" class="btn" id="resetDataBtn">예시 데이터로 되돌리기</button>
+      </div>
+    </form>
+    <form id="workForm" class="form-grid" style="margin-top:16px;">
+      <h3 style="grid-column: 1 / -1; margin: 0; font-size: 16px;">업무 메모 추가</h3>
+      <div class="field">
+        <label for="workCase">건/프로젝트</label>
+        <input id="workCase" name="workCase" type="text" placeholder="예: 배송 일정">
+      </div>
+      <div class="field">
+        <label for="workTask">업무/태스크</label>
+        <input id="workTask" name="workTask" type="text" placeholder="예: 견적서 발송">
+      </div>
+      <div class="field">
+        <label for="workStatus">상태</label>
+        <select id="workStatus" name="workStatus">
+          <option value="접수">접수</option>
+          <option value="진행" selected>진행</option>
+          <option value="완료">완료</option>
+          <option value="보류">보류</option>
+          <option value="확인 필요">확인 필요</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="workDeadline">기한</label>
+        <input id="workDeadline" name="workDeadline" type="date">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="workNext">다음 할 일</label>
+        <input id="workNext" name="workNext" type="text" placeholder="예: 수신 확인">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="workSource">출처/메모</label>
+        <input id="workSource" name="workSource" type="text" placeholder="예: 업무 메모">
+      </div>
+      <div class="field">
+        <label for="workAt">일시</label>
+        <input id="workAt" name="workAt" type="datetime-local">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">업무 메모 추가</button>
+      </div>
+    </form>
+    <p class="error" id="workError"></p>
+    <p class="error" id="formError"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="mailFormTitle">
+    <h2 id="mailFormTitle">메시지 가져오기</h2>
+    <form id="mailForm" class="form-grid">
+      <div class="field">
+        <label for="messageKind">수단</label>
+        <select id="messageKind">
+          <option value="메일">메일</option>
+          <option value="문자">문자</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="llmMode">원문 처리</label>
+        <select id="llmMode">
+          <option value="solar">Solar 추출/분류</option>
+          <option value="rule">규칙 추출</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mailSample">샘플 메시지</label>
+        <select id="mailSample">
+          <option value="">직접 입력</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mailAt">일시</label>
+        <input id="mailAt" name="mailAt" type="datetime-local">
+      </div>
+      <div class="field">
+        <label for="mailSender">보낸사람</label>
+        <input id="mailSender" name="mailSender" type="text" placeholder="김수아">
+      </div>
+      <div class="field">
+        <label for="mailSubject">제목</label>
+        <input id="mailSubject" name="mailSubject" type="text" placeholder="주문 수량을 바꾸고 싶어요">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="mailBody">본문</label>
+        <textarea id="mailBody" name="mailBody" placeholder="메일 본문을 붙여넣으세요."></textarea>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="mailRawText">원문 텍스트 (메일/문자)</label>
+        <textarea id="mailRawText" name="mailRawText" placeholder="보낸사람: 조현우&#10;제목: 환불 요청&#10;본문: 15일 전에 산 클리어파일이 필요 없어요. 환불해 주세요."></textarea>
+        <p class="hint">수단(메일/문자)을 고른 뒤 원문을 붙여넣으면 분류/요청을 추출해요.</p>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">메시지 파싱/추가</button>
+        <button type="button" class="btn" id="rawTextBtn">텍스트 파싱/추가</button>
+        <button type="button" class="btn" id="mailSampleBtn">샘플 불러오기</button>
+      </div>
+    </form>
+    <p class="error" id="mailError"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="listTitle">
+    <h2 id="listTitle">기록 목록</h2>
+    <div class="record-list" id="recordList"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="cardViewTitle">
+    <h2 id="cardViewTitle">카드 보기</h2>
+    <div class="view-switch" role="group" aria-label="카드 보기">
+      <button type="button" class="btn" data-card-view="work">업무 병합 카드</button>
+      <button type="button" class="btn" data-card-view="contact">연락 맥락 카드</button>
+      <button type="button" class="btn active" data-card-view="unified">통합 카드</button>
+    </div>
+    <p class="hint" id="cardViewHint">같은 건 기준으로 업무/연락/통합 카드를 보여요.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="cardTitle">
+    <h2 id="cardTitle">선택 카드</h2>
+    <div id="card"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="contextTitle">
+    <h2 id="contextTitle">같은 건 요약(상세)</h2>
+    <p class="hint">선택한 건의 전체 기록과 병합/상태 상세예요.</p>
+    <div id="context"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="checkTitle">
+    <h2 id="checkTitle">간단 검사</h2>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="fixtureTitle">
+    <h2 id="fixtureTitle">픽스처 테스트</h2>
+    <p class="hint">회귀 30개 + 일반화/홀드아웃 7개 = 37개 픽스처를 실제 카드/맥락/병합/메일·문자/원문 텍스트 파서 로직에 넣고 확인해요. 현재 구현 범위(카드/필수·선택/날짜/업무 메모/같은 건 요약/병합 판단/메일·문자/원문 텍스트 분류)를 검사하고, 방향 구분처럼 아직 2차인 항목은 ‘확인 필요’로 표시해요.</p>
+    <div class="record-list" id="fixtureList"></div>
+    <div class="save-row">
+      <button type="button" class="btn" id="runAllFixtures">전체 실행</button>
+      <p class="save-info" id="fixtureSummary"></p>
+    </div>
+    <div class="checks" id="fixtureResults"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="regressionTitle">
+    <h2 id="regressionTitle">자동 회귀</h2>
+    <p class="hint">픽스처와 실제 UI 흐름(연락처/업무 메모 추가, 저장 후 새로 열기 시뮬레이션, 원래 상태 복원)을 이 페이지 안에서 자동으로 실행해요. 외부 브라우저 라이브러리 없이 동작해요.</p>
+    <div class="save-row">
+      <button type="button" class="btn" id="runRegression">자동 회귀 실행</button>
+      <p class="save-info" id="regressionSummary"></p>
+    </div>
+    <div class="checks" id="regressionResults"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="contactTitle">
+    <h2 id="contactTitle">연락처/매칭 프로토타입</h2>
+    <p class="hint">연락처 저장소(<code>review-mvp-001-contacts</code>)에 시드 연락처를 두고, 이름/회사/전화번호/이메일로 매칭을 확인해요. 고신뢰 자동 연결, 중간은 후보/확인, 없음/충돌은 미확인/확인 필요로 표시해요.</p>
+    <div id="contactList" class="record-list"></div>
+    <form id="contactMatchForm" class="form-grid">
+      <div class="field"><label for="matchName">이름</label><input id="matchName" type="text" placeholder="예: 김하늘"></div>
+      <div class="field"><label for="matchCompany">회사</label><input id="matchCompany" type="text" placeholder="예: 한빛물류"></div>
+      <div class="field"><label for="matchPhone">전화번호</label><input id="matchPhone" type="tel" placeholder="010-1234-5678"></div>
+      <div class="field"><label for="matchEmail">이메일</label><input id="matchEmail" type="email" placeholder="name@example.com"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">매칭 확인</button>
+        <button type="button" class="btn" id="runContactTests">매칭 테스트 실행</button>
+      </div>
+    </form>
+    <p class="error" id="matchError"></p>
+    <div id="matchResult"></div>
+    <p class="save-info" id="contactTestSummary"></p>
+    <div class="checks" id="contactTestResults"></div>
+  </section>
+</div>
+
+<script src="llm-extraction.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'review-mvp-001';
+  const CHECK_KEY = 'review-mvp-001-check';
+  const CONTACT_STORAGE_KEY = 'review-mvp-001-contacts';
+
+  const SEED_CONTACTS = [
+    { id: 'C01', name: '김하늘', company: '한빛물류', phones: ['010-1234-5678'], emails: ['han@hanbit.example'], domains: ['hanbit.example'], aliases: ['하늘'] },
+    { id: 'C02', name: '박서연', company: '다온상사', phones: ['010-2222-3333'], emails: ['seoyeon@daon.example'], domains: ['daon.example'], aliases: [] },
+    { id: 'C03', name: '최민지', company: '새빛상사', phones: ['010-4444-5555'], emails: ['minji@saebit.example'], domains: ['saebit.example'], aliases: [] },
+    { id: 'C04', name: '정이든', company: '푸른상사', phones: ['010-7777-8888'], emails: ['deun@peun.example'], domains: ['peun.example'], aliases: [] },
+    { id: 'C05', name: '테스트', company: '한빛물류', phones: ['010-1234-5678'], emails: ['test@hanbit.example'], domains: ['hanbit.example'], aliases: [] }
+  ];
+
+  function loadContacts() {
+    try {
+      const raw = localStorage.getItem(CONTACT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (error) {}
+    return clone(SEED_CONTACTS);
+  }
+
+  function saveContacts(nextContacts) {
+    try {
+      localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(nextContacts));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function resetContacts() {
+    try {
+      localStorage.removeItem(CONTACT_STORAGE_KEY);
+    } catch (error) {}
+    return clone(SEED_CONTACTS);
+  }
+
+  let contacts = loadContacts();
+
+  function normText(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function normPhone(value) {
+    return String(value || '').replace(/\D/g, '');
+  }
+
+  function normEmail(value) {
+    return String(value || '').trim().toLowerCase();
+  }
+
+  function normDomain(value) {
+    return String(value || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0].toLowerCase();
+  }
+
+  function hasEvidence(item, labels) {
+    return labels.some((label) => item.evidence.includes(label));
+  }
+
+  function matchContact(input, list = contacts) {
+    const name = normText(input.name);
+    const company = normText(input.company);
+    const phone = normPhone(input.phone);
+    const email = normEmail(input.email);
+    if (!name && !company && !phone && !email) {
+      return { status: 'unidentified', candidates: [], evidence: [], reason: '이름/회사/전화/이메일이 모두 없어요.' };
+    }
+    const candidates = list.map((contact) => {
+      const cName = normText(contact.name);
+      const cCompany = normText(contact.company);
+      const cPhones = (contact.phones || []).map(normPhone);
+      const cEmails = (contact.emails || []).map(normEmail);
+      const aliases = (contact.aliases || []).map(normText);
+      const domains = [...new Set([
+        ...(contact.domains || []).map(normDomain),
+        ...cEmails.map((item) => normEmail(item).split('@')[1]).filter(Boolean)
+      ])];
+      let score = 0;
+      const evidence = [];
+      if (phone && cPhones.includes(phone)) { score += 100; evidence.push('전화번호 일치'); }
+      if (email && cEmails.includes(email)) { score += 100; evidence.push('이메일 일치'); }
+      if (name && cName === name) { score += 40; evidence.push('이름 일치'); }
+      if (company && cCompany === company) { score += 40; evidence.push('회사 일치'); }
+      if (name && aliases.includes(name)) { score += 30; evidence.push('별칭 일치'); }
+      const emailDomain = email ? normEmail(email).split('@')[1] : '';
+      if (emailDomain && domains.includes(normDomain(emailDomain))) { score += 20; evidence.push('도메인 일치'); }
+      return { contact, score, evidence };
+    }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
+    const exactStrong = candidates.filter((item) => item.score >= 100);
+    const identityStrong = candidates.filter((item) => item.score >= 80 && hasEvidence(item, ['이름 일치', '회사 일치', '별칭 일치']));
+    const contactIds = (items) => new Set(items.map((item) => item.contact.id));
+    if (candidates.length === 1 && candidates[0].score >= 80) {
+      return { status: 'matched', contact: candidates[0].contact, candidates: [candidates[0]], evidence: candidates[0].evidence, reason: '고신뢰 일치' };
+    }
+    if (exactStrong.length > 1) {
+      return { status: 'candidates', candidates, evidence: exactStrong[0].evidence, reason: '강한 근거가 여러 연락처에서 나와요. 확인이 필요해요.' };
+    }
+    if (exactStrong.length === 1) {
+      if (identityStrong.some((item) => item.contact.id !== exactStrong[0].contact.id)) {
+        return { status: 'candidates', candidates, evidence: exactStrong[0].evidence, reason: '강한 근거와 이름/회사 근거가 서로 다른 연락처에서 나와요. 확인이 필요해요.' };
+      }
+      return { status: 'matched', contact: exactStrong[0].contact, candidates: [exactStrong[0]], evidence: exactStrong[0].evidence, reason: '고신뢰 일치' };
+    }
+    if (identityStrong.length === 1) {
+      return { status: 'matched', contact: identityStrong[0].contact, candidates: [identityStrong[0]], evidence: identityStrong[0].evidence, reason: '고신뢰 일치' };
+    }
+    if (identityStrong.length > 1) {
+      return { status: 'candidates', candidates, evidence: identityStrong[0].evidence, reason: '이름/회사 근거가 여러 연락처에서 나와요. 확인이 필요해요.' };
+    }
+    if (candidates.length) {
+      return { status: 'candidates', candidates, evidence: candidates[0].evidence, reason: '중간/약한 근거예요. 후보 중 확인이 필요해요.' };
+    }
+    return { status: 'unidentified', candidates: [], evidence: [], reason: '연락처에서 찾지 못했어요. 미확인으로 두거나 직접 추가가 필요해요.' };
+  }
+
+  function renderContactList() {
+    document.getElementById('contactList').innerHTML = contacts.map((contact) => `<div class="record-item">
+        <span class="record-top"><strong>${escapeHtml(contact.name)}</strong><span>${escapeHtml(contact.company)}</span></span>
+        <p class="record-purpose">전화 ${escapeHtml((contact.phones || []).join(' / '))} · 이메일 ${escapeHtml((contact.emails || []).join(' / '))}</p>
+      </div>`).join('');
+  }
+
+  function renderMatchResult(result) {
+    const resultEl = document.getElementById('matchResult');
+    if (result.status === 'matched') {
+      resultEl.innerHTML = `<p class="summary-line"><strong>연결됨</strong> — ${escapeHtml(result.contact.name)} / ${escapeHtml(result.contact.company)}<br>근거: ${escapeHtml(result.evidence.join(' / '))}</p>`;
+    } else if (result.status === 'candidates') {
+      resultEl.innerHTML = `<p class="summary-line"><strong>후보/확인 필요</strong> — ${escapeHtml(result.reason)}</p>` + result.candidates.map((item) => `<div class="check-row pass"><span class="check-mark">후보</span><span class="check-label">${escapeHtml(item.contact.name)} / ${escapeHtml(item.contact.company)}</span><span class="check-note">근거: ${escapeHtml(item.evidence.join(' / '))}</span></div>`).join('');
+    } else {
+      resultEl.innerHTML = `<p class="summary-line"><strong>미확인/확인 필요</strong> — ${escapeHtml(result.reason)}</p>`;
+    }
+  }
+
+  function runContactMatchChecks() {
+    const cases = [
+      { name: '고유 전화', input: { phone: '010-2222-3333' }, expect: 'matched', expectCandidates: 1 },
+      { name: '고유 이메일', input: { email: 'han@hanbit.example' }, expect: 'matched', expectCandidates: 1 },
+      { name: '이름+회사', input: { name: '최민지', company: '새빛상사' }, expect: 'matched', expectCandidates: 1 },
+      { name: '별칭만', input: { name: '하늘' }, expect: 'candidates', expectCandidates: 1 },
+      { name: '이름만', input: { name: '정이든' }, expect: 'candidates', expectCandidates: 1 },
+      { name: '회사만', input: { company: '다온상사' }, expect: 'candidates', expectCandidates: 1 },
+      { name: '공유 도메인', input: { email: 'someone@hanbit.example' }, expect: 'candidates', expectCandidates: 2 },
+      { name: '중복 전화', input: { phone: '010-1234-5678' }, expect: 'candidates', expectCandidates: 2 },
+      { name: '미매칭', input: { phone: '010-0000-0000' }, expect: 'unidentified' },
+      { name: '근거 충돌', input: { name: '김하늘', company: '한빛물류', phone: '010-2222-3333' }, expect: 'candidates' },
+      { name: '빈 입력', input: {}, expect: 'unidentified' }
+    ];
+    const results = cases.map((testCase) => {
+      const result = matchContact(testCase.input);
+      const candidateCount = result.candidates ? result.candidates.length : 0;
+      const ok = result.status === testCase.expect && (testCase.expectCandidates === undefined || candidateCount === testCase.expectCandidates);
+      return [testCase.name, ok, `기대 ${testCase.expect}${testCase.expectCandidates !== undefined ? `/${testCase.expectCandidates}` : ''}, 실제 ${result.status}/${candidateCount}`];
+    });
+    document.getElementById('contactTestResults').innerHTML = results.map(([label, ok, note]) => `<div class="check-row ${ok ? 'pass' : 'fail'}"><span class="check-mark">${ok ? '통과' : '확인 필요'}</span><span class="check-label">${escapeHtml(label)}</span><span class="check-note">${escapeHtml(note)}</span></div>`).join('');
+    document.getElementById('contactTestSummary').textContent = `${results.filter(([, ok]) => ok).length}/${results.length} 통과`;
+    return results;
+  }
+
+  const SEED = [
+    {
+      id: 1,
+      channel: '통화',
+      at: '2026-12-21T14:20',
+      name: '김하늘',
+      company: '한빛물류',
+      case: '배송 일정',
+      purpose: '배송 일정 최초 확인',
+      commitments: ['내일 오전 10시까지 담당자 연결을 알려주겠습니다'],
+      requests: ['배송 일정 확인', '담당자 연결 요청'],
+      unanswered: '담당자 연결 요청',
+      progress: '담당자 연결 확인 중',
+      reviewed: false
+    },
+    {
+      id: 2,
+      channel: '문자',
+      at: '2026-12-21T14:35',
+      name: '김하늘',
+      company: '한빛물류',
+      case: '배송 일정',
+      purpose: '배송 일정 재확인',
+      commitments: [],
+      requests: ['배송 일정 확인', '담당자 연결 요청', '환불 절차 문의'],
+      unanswered: '담당자 연결 요청',
+      progress: '일정 확인 중',
+      reviewed: false
+    },
+    {
+      id: 3,
+      channel: '메일',
+      at: '2026-12-21T14:40',
+      name: '김하늘',
+      company: '한빛물류',
+      case: '배송 일정',
+      purpose: '배송 일정 관련 메일',
+      commitments: [
+        '내일 오후 5시까지 회신드리겠습니다',
+        '[선택] 가능하면 회의 자료도 미리 보내드리겠습니다'
+      ],
+      requests: ['배송 일정 확인', '담당자 연결 요청'],
+      unanswered: '배송 일정 확인',
+      progress: '회신 대기',
+      reviewed: false
+    },
+    {
+      id: 4,
+      kind: 'work',
+      channel: '업무 메모',
+      at: '2026-12-22T09:00',
+      name: '',
+      company: '',
+      case: '배송 일정',
+      purpose: '담당자 연결',
+      task: '담당자 연결',
+      status: '진행',
+      nextAction: '담당자 확인 후 연락',
+      deadline: '2026-12-22',
+      source: '업무 메모',
+      commitments: [],
+      requests: [],
+      unanswered: '',
+      progress: '진행',
+      reviewed: false
+    },
+    {
+      id: 5,
+      kind: 'work',
+      channel: '업무 메모',
+      at: '2026-12-23T10:00',
+      name: '',
+      company: '',
+      case: '배송 일정',
+      purpose: '견적서 발송',
+      task: '견적서 발송',
+      status: '완료',
+      nextAction: '',
+      deadline: '2026-12-23',
+      source: '업무 메모',
+      commitments: [],
+      requests: [],
+      unanswered: '',
+      progress: '완료',
+      reviewed: false
+    },
+    {
+      id: 6,
+      kind: 'work',
+      channel: '업무 메모',
+      at: '2026-12-24T09:00',
+      name: '',
+      company: '',
+      case: '배송 일정',
+      purpose: '배송 건 정산',
+      task: '배송 건 정산',
+      status: '진행',
+      nextAction: '정산 내역 확인',
+      deadline: '2026-12-24',
+      source: '업무 메모',
+      commitments: [],
+      requests: [],
+      unanswered: '',
+      progress: '진행',
+      reviewed: false
+    }
+  ];
+
+  let records = clone(SEED).map((item) => ({ ...item, kind: item.kind || 'contact' }));
+  let selectedId = SEED[SEED.length - 1].id;
+  let status = 'AI 정리';
+  let cardView = 'unified';
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function pad(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function nowLocalInput() {
+    const now = new Date();
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  function splitDateTime(value) {
+    const [date, time] = String(value || '').split('T');
+    return { date: date || '', time: time || '' };
+  }
+
+  function formatDate(value) {
+    if (!value) return '';
+    const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return String(value);
+    return `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일`;
+  }
+
+  function formatDateTime(value) {
+    const { date, time } = splitDateTime(value);
+    const formattedDate = formatDate(date);
+    if (formattedDate && time) return `${formattedDate} ${time}`;
+    return formattedDate || time || '';
+  }
+
+  function formatTime(value) {
+    return splitDateTime(value).time || '';
+  }
+
+  function splitLines(value) {
+    if (Array.isArray(value)) {
+      return value
+        .map((line) => String(line).replace(/^[-*\u2022]\s*/, '').trim())
+        .filter(Boolean);
+    }
+    return String(value || '')
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^[-*\u2022]\s*/, '').trim())
+      .filter(Boolean);
+  }
+
+  function commitmentType(text) {
+    const value = String(text || '').trim();
+    if (/^\[(선택|추천)\]/i.test(value)) return 'optional';
+    if (/^(가능하면|추천|하면 좋겠|해도 되고|해도 됩니다)/i.test(value)) return 'optional';
+    return 'required';
+  }
+
+  function splitCommitments(value) {
+    return splitLines(value).map((raw) => {
+      const flagged = /^\[(선택|추천)\]\s*/i.test(raw);
+      const text = flagged ? raw.replace(/^\[(선택|추천)\]\s*/i, '').trim() : raw.trim();
+      return { text, type: commitmentType(flagged ? text : raw) };
+    });
+  }
+
+  function resolveDue(text, baseDate) {
+    const source = String(text || '');
+    const base = new Date(`${baseDate}T00:00:00`);
+    if (Number.isNaN(base.getTime())) return null;
+
+    const addDays = (value, days) => {
+      const next = new Date(value);
+      next.setDate(next.getDate() + days);
+      return next;
+    };
+    const weekStartMonday = (value) => {
+      const next = new Date(value);
+      const offset = (next.getDay() + 6) % 7;
+      next.setDate(next.getDate() - offset);
+      return next;
+    };
+    const isoDate = (value) => `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+    const weekdayIndex = { 월: 0, 화: 1, 수: 2, 목: 3, 금: 4, 토: 5, 일: 6 };
+
+    let time = null;
+    const timeMatch = source.match(/(오전|오후|저녁|밤|아침)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (timeMatch) {
+      let hour = Number(timeMatch[2]);
+      const minute = timeMatch[3] ? Number(timeMatch[3]) : 0;
+      const marker = timeMatch[1] || '';
+      if (marker === '오후' || marker === '저녁' || marker === '밤') {
+        if (hour !== 12) hour += 12;
+      } else if (marker === '아침' || marker === '오전') {
+        if (hour === 12) hour = 0;
+      }
+      time = `${pad(hour)}:${pad(minute)}`;
+    }
+
+    let date = null;
+    const relative = source.match(/(오늘|내일|모레)/);
+    if (relative) {
+      const days = { 오늘: 0, 내일: 1, 모레: 2 }[relative[1]];
+      date = addDays(base, days);
+    } else {
+      const nextWeek = source.match(/다음\s*주\s*(월|화|수|목|금|토|일)요일/);
+      const thisWeek = source.match(/이번\s*주\s*(월|화|수|목|금|토|일)요일/);
+      if (nextWeek) {
+        const start = weekStartMonday(base);
+        const target = new Date(start);
+        target.setDate(start.getDate() + 7 + weekdayIndex[nextWeek[1]]);
+        date = target;
+      } else if (thisWeek) {
+        const start = weekStartMonday(base);
+        const target = new Date(start);
+        target.setDate(start.getDate() + weekdayIndex[thisWeek[1]]);
+        date = target;
+      }
+    }
+
+    if (!date) {
+      const absoluteYear = source.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+      const absoluteMonth = source.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+      const absolute = absoluteYear || absoluteMonth;
+      if (absolute) {
+        const hasYear = Boolean(absoluteYear);
+        const year = hasYear ? Number(absolute[1]) : base.getFullYear();
+        const month = Number(hasYear ? absolute[2] : absolute[1]);
+        const day = Number(hasYear ? absolute[3] : absolute[2]);
+        let candidate = new Date(year, month - 1, day);
+        if (!hasYear && candidate < base) candidate = new Date(year + 1, month - 1, day);
+        if (!Number.isNaN(candidate.getTime())) date = candidate;
+      }
+    }
+
+    if (time && !date) date = base;
+    if (!date) return null;
+    return time ? `${isoDate(date)} ${time}` : isoDate(date);
+  }
+
+  function resolveCommitment(entry, baseDate) {
+    const due = resolveDue(entry.text, baseDate);
+    return due ? `${entry.text} (기한: ${due})` : entry.text;
+  }
+
+  function commitmentGroups(value, baseDate) {
+    const entries = splitCommitments(value);
+    return {
+      required: entries.filter((entry) => entry.type === 'required').map((entry) => resolveCommitment(entry, baseDate)),
+      optional: entries.filter((entry) => entry.type === 'optional').map((entry) => resolveCommitment(entry, baseDate))
+    };
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildCard(record) {
+    const { date, time } = splitDateTime(record.at);
+    const isWork = record.kind === 'work';
+    const channelLabel = isWork ? '업무 메모' : record.channel;
+    const evidence = `${formatDate(date)} ${time} · ${channelLabel} 기록`;
+    const groups = isWork
+      ? { required: [], optional: [] }
+      : commitmentGroups(record.commitments, date);
+    const lines = [];
+    if (isWork) {
+      lines.push(`상태: ${record.status || '기록 없음'}\n다음 할 일: ${record.nextAction || '기록 없음'}`);
+      if (record.deadline) lines.push(`기한: ${formatDate(record.deadline)}`);
+    } else {
+      if (groups.required.length) lines.push(`꼭 해야 할 약속:\n${groups.required.join('\n')}`);
+      if (groups.optional.length) lines.push(`추천/선택:\n${groups.optional.join('\n')}`);
+    }
+    const commitmentText = lines.length ? lines.join('\n\n') : '기록 없음';
+    const requestText = isWork
+      ? (record.nextAction || '기록 없음')
+      : (record.requests && record.requests.length ? record.requests.join(' / ') : '기록 없음');
+
+    return [
+      {
+        label: '마지막 기록일·수단',
+        text: `${formatDate(date)} ${time} · ${channelLabel}`,
+        evidence
+      },
+      {
+        label: isWork ? '업무/태스크' : '지난 용건',
+        text: isWork ? (record.task || record.purpose || '기록 없음') : (record.purpose || '기록 없음'),
+        evidence
+      },
+      {
+        label: isWork ? '다음 할 일/상태' : '내가 한 약속/추천',
+        text: commitmentText,
+        evidence
+      },
+      {
+        label: isWork ? '미답변/다음 확인' : '아직 답하지 않은 요청',
+        text: isWork
+          ? `상태: ${record.status || '기록 없음'}\n다음 할 일: ${record.nextAction || '기록 없음'}`
+          : `요청: ${requestText}\n미답변: ${record.unanswered || '기록 없음'}`,
+        evidence
+      },
+      {
+        label: '근거 기록의 날짜와 출처',
+        text: evidence,
+        evidence: '이 기록 한 건에서 가져온 근거예요.'
+      }
+    ];
+  }
+
+  function recordName(record) {
+    if (record.kind === 'work') return record.task || '업무 메모';
+    if (record.name && record.company) return `${record.name} · ${record.company}`;
+    if (record.name) return record.name;
+    if (record.company) return record.company;
+    return '대상 미확인';
+  }
+
+  function caseMergeSummary(list) {
+    const contacts = list.filter((item) => item.kind !== 'work');
+    const works = list.filter((item) => item.kind === 'work');
+    const latest = list.slice().sort((a, b) => b.at.localeCompare(a.at))[0] || null;
+    const decisions = [];
+    if (works.some((item) => item.status === '완료')) decisions.push('완료된 업무 메모가 있어요.');
+    if (works.some((item) => item.status === '보류' || item.status === '확인 필요')) decisions.push('확인/보류가 필요한 업무 메모가 있어요.');
+    if (contacts.length && works.length) {
+      const latestContact = contacts.slice().sort((a, b) => b.at.localeCompare(a.at))[0];
+      const latestWork = works.slice().sort((a, b) => b.at.localeCompare(a.at))[0];
+      if (latestContact.at > latestWork.at) decisions.push('최근 연락 기록이 업무 메모보다 최신이라 갱신으로 볼 수 있어요.');
+      else if (latestWork.at > latestContact.at) decisions.push('최근 업무 메모가 연락 기록보다 최신이라 상태 갱신으로 볼 수 있어요.');
+    }
+    if (works.some((item) => item.status === '확인 필요') || contacts.some((item) => item.progress === '확인 필요' || item.unanswered === '확인 필요')) {
+      decisions.push('상태/진행에 확인 필요한 항목이 있어 확인을 남겨요.');
+    }
+    if (works.some((item) => item.status === '완료') && contacts.some((item) => item.unanswered && item.unanswered !== '없음' && item.unanswered !== '기록 없음')) {
+      decisions.push('완료된 업무와 미답변/회신 대기가 함께 있어요. 확인이 필요해요.');
+    }
+    const sameMoment = [...contacts, ...works].some((item, index, list) => list.some((other, otherIndex) => otherIndex !== index && other.at === item.at && item.case === other.case && item.purpose !== other.purpose));
+    if (sameMoment) decisions.push('같은 시점에 서로 다른 내용이 있어 확인이 필요해요.');
+    return { contacts, works, latest, decisions };
+  }
+
+  function workRecordsForCase(record) {
+    return recordsForCase(record).filter((item) => item.kind === 'work');
+  }
+
+  function contactRecordsForCase(record) {
+    return recordsForCase(record).filter((item) => item.kind !== 'work');
+  }
+
+  function workMergeSummary(list) {
+    const works = list.slice().sort((a, b) => b.at.localeCompare(a.at));
+    const latest = works[0] || null;
+    const decisions = [];
+    if (works.some((item) => item.status === '완료')) decisions.push('완료된 업무 메모가 있어요.');
+    if (works.some((item) => item.status === '보류' || item.status === '확인 필요')) decisions.push('확인/보류가 필요한 업무 메모가 있어요.');
+    if (latest) decisions.push(`최신 업무 메모: ${latest.task || latest.purpose || '기록 없음'} · ${latest.status || '기록 없음'}`);
+    const nextActions = works.map((item) => item.nextAction).filter(Boolean);
+    const deadlines = works.filter((item) => item.deadline).map((item) => ({ ...item, due: formatDate(item.deadline) }));
+    const counts = works.reduce((acc, item) => {
+      const key = item.status || '기록 없음';
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+    return { works, latest, decisions, nextActions, deadlines, counts };
+  }
+
+  function workMergeItems(record) {
+    const summary = workMergeSummary(workRecordsForCase(record));
+    if (!summary.works.length) {
+      return [
+        { label: '업무 메모 범위', text: `${record.case || '건/프로젝트 미지정'} · 업무 메모 0건`, evidence: '업무 메모를 추가하면 이 카드를 갱신해요.' },
+        { label: '업무별 상태/다음 할 일', text: '기록 없음', evidence: '업무 메모' },
+        { label: '병합/상태 판단', text: '새 업무 메모가 오면 이 카드를 갱신해요.', evidence: '업무 메모' },
+        { label: '다음 할 일/마감', text: '기록 없음', evidence: '업무 메모' },
+        { label: '근거/출처', text: '기록 없음', evidence: '업무 메모' }
+      ];
+    }
+    const workLines = summary.works.map((item) => `${formatDateTime(item.at)} · ${item.task || item.purpose || '업무 메모'}\n상태: ${item.status || '기록 없음'}\n다음 할 일: ${item.nextAction || '기록 없음'}${item.deadline ? `\n기한: ${formatDate(item.deadline)}` : ''}${item.source ? `\n출처: ${item.source}` : ''}`).join('\n\n');
+    const nextText = summary.nextActions.length ? summary.nextActions.join(' / ') : '기록 없음';
+    const deadlineText = summary.deadlines.length ? summary.deadlines.map((item) => `${item.task || item.purpose || '업무 메모'}: ${formatDate(item.deadline)}`).join(' / ') : '기록 없음';
+    const evidence = summary.works.map((item) => `${formatDateTime(item.at)} · ${item.task || item.purpose || '업무 메모'} (${item.source || '업무 메모'})`).join(' / ');
+    return [
+      { label: '건/업무 메모 범위', text: `${record.case || '건/프로젝트 미지정'} · 업무 메모 ${summary.works.length}건`, evidence: summary.works.map((item) => formatDateTime(item.at)).join(' / ') || '업무 메모' },
+      { label: '업무별 상태/다음 할 일', text: workLines, evidence: '업무 메모 기록' },
+      { label: '병합/상태 판단', text: summary.decisions.length ? summary.decisions.join('\n') : '새 업무 메모가 오면 이 카드를 갱신해요.', evidence: '업무 메모 최신순' },
+      { label: '다음 할 일/마감', text: `다음 할 일: ${nextText}\n마감: ${deadlineText}`, evidence: '업무 메모 기한' },
+      { label: '근거/출처', text: evidence, evidence: '업무 메모 기록' }
+    ];
+  }
+
+  function contactSummary(list) {
+    const contacts = list.slice().sort((a, b) => b.at.localeCompare(a.at));
+    const latest = contacts[0] || null;
+    const participants = [...new Set(contacts.map(recordName))];
+    const unanswered = [...new Set(contacts.flatMap((item) => item.unanswered ? [item.unanswered] : []).filter(Boolean))];
+    const commitments = contacts.flatMap((item) => {
+      const groups = commitmentGroups(item.commitments, item.at.slice(0, 10));
+      return [...groups.required, ...groups.optional];
+    });
+    const decisions = [];
+    if (contacts.some((item) => item.progress === '확인 필요' || item.unanswered === '확인 필요')) decisions.push('확인 필요 표시가 있어요.');
+    if (latest) decisions.push(`최신 연락: ${formatDateTime(latest.at)} · ${latest.progress || '기록 없음'}`);
+    return { contacts, latest, participants, unanswered, commitments, decisions };
+  }
+
+  function contactContextItems(record) {
+    const contacts = contactSummary(contactRecordsForCase(record));
+    if (!contacts.contacts.length) {
+      return [
+        { label: '연락 기록 범위', text: `${record.case || '건/프로젝트 미지정'} · 연락 0건`, evidence: '연락 기록을 추가하면 이 카드를 갱신해요.' },
+        { label: '연락별 요약', text: '기록 없음', evidence: '연락 기록' },
+        { label: '미답변/다음 확인', text: '기록 없음', evidence: '연락 기록' },
+        { label: '약속/추천', text: '기록 없음', evidence: '연락 기록' },
+        { label: '근거/출처', text: '기록 없음', evidence: '연락 기록' }
+      ];
+    }
+    const lines = contacts.contacts.map((item) => `${formatDateTime(item.at)} · ${item.channel}\n${item.purpose || '내용 없음'}\n진행: ${item.progress || '기록 없음'}\n약속/추천: ${item.commitments && item.commitments.length ? item.commitments.join(' / ') : '기록 없음'}\n미답변: ${item.unanswered || '기록 없음'}${item.mailMeta ? `\n분류: ${item.mailMeta.category} · ${item.mailMeta.urgency} · ${item.mailMeta.dept}` : ''}`).join('\n\n');
+    const openText = contacts.unanswered.length ? contacts.unanswered.join(' / ') : '기록 없음';
+    const commitmentText = contacts.commitments.length ? contacts.commitments.join(' / ') : '기록 없음';
+    const evidence = contacts.contacts.map((item) => `${formatDateTime(item.at)} · ${item.channel}`).join(' / ');
+    return [
+      { label: '건/연락 기록 범위', text: `${record.case || '건/프로젝트 미지정'} · 연락 ${contacts.contacts.length}건 · 참여자 ${contacts.participants.join(' / ') || '미확인'}`, evidence: contacts.contacts.map((item) => formatDateTime(item.at)).join(' / ') || '연락 기록' },
+      { label: '연락별 요약', text: lines, evidence: '연락 기록' },
+      { label: '미답변/다음 확인', text: `미답변: ${openText}`, evidence: '연락 기록의 미답변' },
+      { label: '약속/추천', text: commitmentText, evidence: '연락 기록의 약속/추천' },
+      { label: '근거/출처', text: evidence, evidence: '연락 기록' }
+    ];
+  }
+
+  function unifiedItems(record) {
+    const works = workMergeSummary(workRecordsForCase(record));
+    const contacts = contactSummary(contactRecordsForCase(record));
+    const merge = caseMergeSummary([...works.works, ...contacts.contacts]);
+    const conflictText = merge.decisions.filter((item) => item.includes('확인') || item.includes('충돌')).join(' / ');
+    const conflictLine = conflictText ? `\n확인 필요: ${conflictText}` : '';
+    const nextWork = works.nextActions[0] || '';
+    const nextContact = contacts.unanswered[0] || '';
+    const integratedNext = nextWork || nextContact || '기록 없음';
+    const current = `${works.latest ? `업무: ${works.latest.task || works.latest.purpose || '기록 없음'} · ${works.latest.status || '기록 없음'}` : '업무 메모 없음'} / ${contacts.latest ? `연락: ${formatDateTime(contacts.latest.at)} · ${contacts.latest.progress || '기록 없음'}` : '연락 기록 없음'}`;
+    const held = (works.counts['보류'] || 0) + (works.counts['확인 필요'] || 0);
+    const workStatus = `${works.works.length}건 · 완료 ${works.counts['완료'] || 0}/진행 ${works.counts['진행'] || 0}/보류·확인 ${held}`;
+    const contactStatus = `${contacts.contacts.length}건 · 미답변 ${contacts.unanswered.length}건`;
+    const commitmentText = contacts.commitments.length ? contacts.commitments.join(' / ') : '기록 없음';
+    const evidence = [...works.works, ...contacts.contacts].map((item) => `${formatDateTime(item.at)} · ${item.kind === 'work' ? '업무 메모' : item.channel}`).join(' / ');
+    return [
+      { label: '통합 현재 상태/다음 할 일', text: `${current}\n다음 할 일: ${integratedNext}${conflictLine}`, evidence: '업무/연락 기록 최신' },
+      { label: '업무 병합 요약', text: `${workStatus}\n다음 할 일: ${works.nextActions.length ? works.nextActions.join(' / ') : '기록 없음'}\n${works.decisions.join('\n')}`, evidence: '업무 메모' },
+      { label: '연락 맥락 요약', text: `${contactStatus}\n미답변: ${contacts.unanswered.length ? contacts.unanswered.join(' / ') : '기록 없음'}\n${contacts.decisions.join('\n')}`, evidence: '연락 기록' },
+      { label: '내 약속/확인 필요', text: `약속/추천: ${commitmentText}\n확인 필요: ${contacts.unanswered.length ? contacts.unanswered.join(' / ') : '기록 없음'}`, evidence: '연락 기록의 약속/미답변' },
+      { label: '근거/출처', text: evidence, evidence: '전체 기록' }
+    ];
+  }
+
+  function normalizeCaseKey(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').replace(/[.!?、，.]/g, '').toLowerCase();
+  }
+
+  function recordsForCase(record) {
+    const ownKey = normalizeCaseKey(record.case) || `${record.name || ''}|${record.company || ''}`;
+    if (!record.case && !record.name && !record.company) {
+      return records.filter((item) => item.id === record.id);
+    }
+    return records.filter((item) => {
+      const itemKey = normalizeCaseKey(item.case) || `${item.name || ''}|${item.company || ''}`;
+      return itemKey === ownKey;
+    });
+  }
+
+  function renderList() {
+    const list = records.slice().sort((a, b) => b.at.localeCompare(a.at));
+    document.getElementById('recordList').innerHTML = list.map((record) => {
+      const active = record.id === selectedId ? ' active' : '';
+      const kindLabel = record.kind === 'work' ? `업무 메모${record.status ? `·${record.status}` : ''}` : record.channel;
+      return `<button type="button" class="record-item${active}" data-id="${record.id}">
+        <span class="record-top">
+          <strong>${escapeHtml(recordName(record))}</strong>
+          <span>${escapeHtml(kindLabel)} · ${escapeHtml(formatDateTime(record.at))}</span>
+        </span>
+        <p class="record-purpose">${escapeHtml(record.purpose || '내용 없음')}</p>
+      </button>`;
+    }).join('');
+  }
+
+  function renderCard(record) {
+    const card = document.getElementById('card');
+    if (!record) {
+      card.innerHTML = '<div class="card"><p class="hint">기록을 선택하세요.</p></div>';
+      return;
+    }
+    const caseName = record.case || '건/프로젝트 미지정';
+    let title;
+    let items;
+    if (cardView === 'work') {
+      title = `업무 병합 카드 · ${caseName}`;
+      items = workMergeItems(record);
+    } else if (cardView === 'contact') {
+      title = `연락 맥락 카드 · ${caseName}`;
+      items = contactContextItems(record);
+    } else {
+      title = `통합 카드 · ${caseName}`;
+      items = unifiedItems(record);
+    }
+    card.className = 'card head-ok';
+    card.innerHTML = `<div class="card-head">
+        <h3>${escapeHtml(title)}</h3>
+        <span class="status ${status === '검토 완료' ? 'st-ok' : 'st-warn'}">${status}</span>
+      </div>
+      ${items.map((item, index) => `<div class="card-item">
+        <h4>${index + 1}. ${escapeHtml(item.label)}</h4>
+        <p>${escapeHtml(item.text).replace(/\n/g, '<br>')}</p>
+        <div class="evidence">근거: ${escapeHtml(item.evidence)}</div>
+      </div>`).join('')}`;
+  }
+
+  function renderViewSwitch(record) {
+    document.querySelectorAll('[data-card-view]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.cardView === cardView);
+    });
+    const hint = document.getElementById('cardViewHint');
+    if (hint) {
+      const caseName = record ? (record.case || '건/프로젝트 미지정') : '';
+      hint.textContent = `${caseName} 기준으로 업무/연락/통합 카드를 보여요.`;
+    }
+  }
+
+  function renderContext(record) {
+    const context = document.getElementById('context');
+    if (!record) {
+      context.innerHTML = '<p class="hint">기록을 선택하세요.</p>';
+      return;
+    }
+    const list = recordsForCase(record);
+    const participants = [...new Set(list.filter((item) => item.kind !== 'work').map(recordName))];
+    const openItems = [...new Set(list.flatMap((item) => item.kind === 'work' ? [item.nextAction] : [item.unanswered]).filter(Boolean))];
+    const merge = caseMergeSummary(list);
+    const workRows = merge.works.map((item) => `<strong>${formatDateTime(item.at)} · 업무 메모</strong> — ${escapeHtml(item.task || '기록 없음')}<br>상태: ${escapeHtml(item.status || '기록 없음')}<br>다음 할 일: ${escapeHtml(item.nextAction || '기록 없음')}${item.deadline ? `<br>기한: ${escapeHtml(formatDate(item.deadline))}` : ''}${item.source ? `<br>출처: ${escapeHtml(item.source)}` : ''}`).join('<br>');
+    const nextActions = merge.works.map((item) => item.nextAction).filter(Boolean);
+    context.innerHTML = `<div class="context-summary">
+        <p><strong>${escapeHtml(record.case || '건/프로젝트 미지정')}</strong> 건 · 참여 ${escapeHtml(participants.join(' · '))} · 기록 ${list.length}건</p>
+        <p>${list.map((item) => `<strong>${escapeHtml(formatDateTime(item.at))} · ${escapeHtml(item.kind === 'work' ? '업무 메모' : item.channel)}</strong> — ${escapeHtml(item.purpose || '내용 없음')}<br>진행: ${escapeHtml(item.progress || '기록 없음')}<br>약속/추천: ${escapeHtml(item.commitments && item.commitments.length ? item.commitments.join(' / ') : '기록 없음')}<br>미답변: ${escapeHtml(item.unanswered || '기록 없음')}${item.mailMeta ? `<br>분류: ${escapeHtml(item.mailMeta.category)} · 긴급도 ${escapeHtml(item.mailMeta.urgency)} · 담당 ${escapeHtml(item.mailMeta.dept)}` : ''}`).join('<br>')}</p>
+        <p>다음 확인: ${openItems.length ? openItems.map((item) => escapeHtml(item)).join(' / ') + '의 답변과 진행 상황' : '새 기록이 오면 이 맥락에 이어 붙였어요.'}</p>
+      </div>
+      <div class="context-summary">
+        <p><strong>병합/상태 판단</strong></p>
+        <p>${merge.decisions.length ? merge.decisions.map((item) => escapeHtml(item)).join('<br>') : '새 기록이 오면 이 맥락에 이어 붙였어요.'}</p>
+        <p>업무 메모: ${workRows || '기록 없음'}</p>
+        <p>다음 할 일: ${nextActions.length ? escapeHtml(nextActions.join(' / ')) : '기록 없음'}</p>
+      </div>`;
+  }
+
+  function renderSummary() {
+    const selected = records.find((record) => record.id === selectedId);
+    const list = selected ? recordsForCase(selected) : [];
+    document.getElementById('summaryLine').innerHTML = `선택 기록: <b>${escapeHtml(selected ? recordName(selected) : '없음')}</b> · 같은 건 기록 <b>${list.length}</b>건 · 총 기록 <b>${records.length}</b>건 · 상태 <b>${escapeHtml(status)}</b>`;
+  }
+
+  function renderMeta() {
+    const selected = records.find((record) => record.id === selectedId);
+    const meta = document.getElementById('metaGrid');
+    if (!selected) {
+      meta.innerHTML = '';
+      return;
+    }
+    meta.innerHTML = `<div><p class="label">일시</p><p class="v">${escapeHtml(formatDateTime(selected.at))}</p></div>
+      <div><p class="label">수단/채널</p><p class="v">${escapeHtml(selected.channel)}</p></div>
+      <div><p class="label">상대/회사</p><p class="v">${escapeHtml(recordName(selected))}</p></div>
+      <div><p class="label">건/프로젝트</p><p class="v">${escapeHtml(selected.case || '미지정')}</p></div>`;
+  }
+
+  function setStatusUI(nextStatus) {
+    status = nextStatus;
+    document.getElementById('statusText').textContent = status;
+    document.getElementById('statusText').className = `status-text ${status === '검토 완료' ? 'is-review' : 'is-ai'}`;
+    document.getElementById('statusBadge').textContent = status;
+    document.getElementById('statusBadge').className = `badge ${status === '검토 완료' ? 'status-review' : 'status-ai'}`;
+    document.getElementById('toggleBtn').textContent = status === '검토 완료' ? 'AI 정리로 되돌리기' : '검토 완료로 전환';
+  }
+
+  function setSaveUI(saved) {
+    const badge = document.getElementById('saveBadge');
+    const info = document.getElementById('saveInfo');
+    if (saved && saved.savedAt) {
+      badge.textContent = '저장됨';
+      badge.className = 'badge saved';
+      info.innerHTML = `저장 시각 <strong>${escapeHtml(saved.savedAt)}</strong> · 키 <code>${STORAGE_KEY}</code> · 상태와 기록이 저장돼 있어요. 새로 열어도 유지돼요.`;
+    } else {
+      badge.textContent = '저장 안 됨';
+      badge.className = 'badge unsaved';
+      info.textContent = '아직 저장되지 않았어요. 기록을 추가하거나 ‘지금 저장’을 누르면 저장돼요.';
+    }
+  }
+
+  function save() {
+    const payload = {
+      id: 'MVP-001',
+      title: '연락 기록 → 맥락 카드',
+      status,
+      records,
+      selectedId,
+      savedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return payload;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.records) || data.records.length === 0) return false;
+      records = data.records.map((item) => ({ ...item, kind: item.kind || 'contact' }));
+      selectedId = data.selectedId || records[records.length - 1].id;
+      status = data.status || 'AI 정리';
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function reset() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (error) {}
+    records = clone(SEED);
+    selectedId = SEED[SEED.length - 1].id;
+    status = 'AI 정리';
+    renderAll();
+    setSaveUI(null);
+    document.getElementById('formError').textContent = '';
+  }
+
+  function toggleStatus() {
+    setStatusUI(status === 'AI 정리' ? '검토 완료' : 'AI 정리');
+    const saved = save();
+    setSaveUI(saved);
+    renderAll();
+  }
+
+  function addRecord(event) {
+    event.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const company = document.getElementById('company').value.trim();
+    const caseName = document.getElementById('case').value.trim();
+    const at = document.getElementById('at').value || nowLocalInput();
+    const purpose = document.getElementById('purpose').value.trim();
+    const commitments = document.getElementById('commitments').value.split('\n');
+    const requests = document.getElementById('requests').value.split('\n');
+    const unanswered = document.getElementById('unanswered').value.trim();
+    const progress = document.getElementById('progress').value.trim();
+    const channel = document.getElementById('channel').value;
+
+    if (!name && !company && !caseName) {
+      document.getElementById('formError').textContent = '상대나 건/프로젝트를 하나 이상 입력해 주세요.';
+      return;
+    }
+
+    const record = {
+      id: Math.max(0, ...records.map((item) => item.id)) + 1,
+      kind: 'contact',
+      channel,
+      at,
+      name,
+      company,
+      case: caseName,
+      purpose,
+      commitments,
+      requests,
+      unanswered,
+      progress,
+      reviewed: false
+    };
+    records.push(record);
+    selectedId = record.id;
+    document.getElementById('recordForm').reset();
+    document.getElementById('at').value = nowLocalInput();
+    document.getElementById('formError').textContent = '';
+    save();
+    renderAll();
+  }
+
+  function addWorkRecord(event) {
+    event.preventDefault();
+    const caseName = document.getElementById('workCase').value.trim();
+    const task = document.getElementById('workTask').value.trim();
+    const status = document.getElementById('workStatus').value;
+    const deadline = document.getElementById('workDeadline').value;
+    const nextAction = document.getElementById('workNext').value.trim();
+    const source = document.getElementById('workSource').value.trim();
+    const at = document.getElementById('workAt').value || nowLocalInput();
+
+    if (!caseName && !task) {
+      document.getElementById('workError').textContent = '건/프로젝트나 업무/태스크를 하나 이상 입력해 주세요.';
+      return;
+    }
+
+    const record = {
+      id: Math.max(0, ...records.map((item) => item.id)) + 1,
+      kind: 'work',
+      channel: '업무 메모',
+      at,
+      name: '',
+      company: '',
+      case: caseName,
+      purpose: task,
+      task,
+      status,
+      deadline,
+      source,
+      nextAction,
+      commitments: nextAction ? [nextAction] : [],
+      requests: [],
+      unanswered: '',
+      progress: status,
+      reviewed: false
+    };
+    records.push(record);
+    selectedId = record.id;
+    document.getElementById('workForm').reset();
+    document.getElementById('workAt').value = nowLocalInput();
+    document.getElementById('workError').textContent = '';
+    save();
+    renderAll();
+  }
+
+  const SAMPLE_EMAILS = [
+    {
+      id: 'T01', sender: '김수아', subject: '주문 수량을 바꾸고 싶어요',
+      body: '어제 검정 젤 볼펜 20자루를 주문했는데 사무실 인원이 늘어서 24자루로 바꾸고 싶습니다. 아직 결제 전 상태라 수량만 고치면 될 것 같은데, 어떻게 하면 되는지 알려 주세요.'
+    },
+    {
+      id: 'T02', sender: '박도윤', subject: '결제했는데 배송이 안 와요',
+      body: '3일 전에 결제하고 주문 완료 문자까지 받았습니다. 그런데 운송장 번호로 조회해도 아무 정보가 나오지 않습니다. 지금 어디쯤 와 있는지 확인해 주세요.'
+    },
+    {
+      id: 'T06', sender: '한지우', subject: '포장이 너무 허술했습니다',
+      body: '오늘 받은 상자의 테이프가 반쯤 풀려 있었고 완충재도 거의 없었습니다. 다행히 안의 상품은 멀쩡하지만 이런 포장이면 불안합니다. 사과와 함께 포장 방식을 개선해 주세요.'
+    },
+    {
+      id: 'V01', sender: '조현우', subject: '환불 문의',
+      body: '15일 전에 결제한 클리어파일 세트가 같은 것을 이미 가지고 있어서 필요가 없습니다. 뜯지 않은 새 상품입니다. 환불받고 싶습니다.'
+    },
+    {
+      id: 'V07', sender: '(주)새빛오피스', subject: '사무용품 납품 제휴 제안',
+      body: '안녕하세요, 새빛오피스입니다. 저희는 문구점과 학원에 사무용품을 도매가로 납품하고 있습니다. 제휴 조건과 단가표를 보내 드리고 싶으니 담당자 연락처를 알려 주세요.'
+    },
+    {
+      id: 'X09', sender: '도하늘', subject: '배송이 아직 안 왔어요',
+      body: '결제한 지 6일이 지났는데 상품이 아직 도착하지 않았습니다. 언제쯤 오는지 확인해 주세요.'
+    }
+  ];
+
+  const SAMPLE_MESSAGES = [
+    {
+      id: 'S01', sender: '도하늘', subject: '',
+      body: '결제한 지 6일이 지났는데 상품이 아직 도착하지 않았습니다. 언제쯤 오는지 확인해 주세요.'
+    },
+    {
+      id: 'S02', sender: '박도윤', subject: '',
+      body: '15일 전에 산 클리어파일이 필요 없어서 환불하고 싶습니다. 뜯지 않은 새 상품이에요. 환불 처리해 주세요.'
+    },
+    {
+      id: 'S03', sender: '최민지', subject: '',
+      body: '볼펜을 24자루로 바꾸고 싶은데 결제 전이에요. 어떻게 하면 되는지 알려 주세요.'
+    },
+    {
+      id: 'S04', sender: '한지우', subject: '',
+      body: '오늘 받은 상자 테이프가 풀려 있고 완충재도 없었어요. 포장을 개선해 주세요.'
+    },
+    {
+      id: 'S05', sender: '배서연', subject: '',
+      body: '택배 상자 윗면이 눌려서 만년필 케이스가 깨졌어요. 새 상품으로 보내 주세요.'
+    }
+  ];
+
+  function extractRequests(text) {
+    const sentences = String(text || '')
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => sentence.trim())
+      .filter(Boolean);
+    const requestPattern = /(알려\s*주세요|부탁드립니다|보내\s*주세요|확인해\s*주세요|개선해\s*주세요|회신|어떻게\s*하면|언제쯤|어디쯤|가능한지|가능한가요|받을\s*수|환불|취소|교환|반품|문의)/;
+    const entityPattern = /(24자루|운송장|환불|수량|주문|배송|포장|연락처|언제쯤|결제|상품|노트|파일|깨|찢|구겨|접혀)/;
+    const hits = sentences.filter((sentence) => requestPattern.test(sentence) || entityPattern.test(sentence));
+    return hits.length ? hits : ['문의 확인'];
+  }
+
+  function classifyEmail(text) {
+    const value = String(text || '');
+    if (/환불|취소|반품|교환/.test(value)) {
+      return { category: '환불', urgency: /긴급|오늘|급하게|바로/.test(value) ? '긴급' : '보통', dept: '재무팀' };
+    }
+    if (/배송|도착|택배|운송장|안\s*와|어디쯤|깨|찢|구겨|접혀/.test(value)) {
+      return { category: '배송', urgency: /긴급|오늘|급하게|바로|언제쯤/.test(value) ? '긴급' : '보통', dept: '물류팀' };
+    }
+    if (/포장|허술|개선해/.test(value)) {
+      return { category: '불만', urgency: /긴급|오늘|급하게/.test(value) ? '긴급' : '보통', dept: '고객지원팀' };
+    }
+    if (/주문|결제|수량|적립|포인트|주문하지/.test(value)) {
+      return { category: '주문', urgency: /긴급|오늘|급하게|바로/.test(value) ? '긴급' : '보통', dept: '고객지원팀' };
+    }
+    if (/상품|궁금|규격|구성|호환|두께|파손/.test(value)) {
+      return { category: '상품', urgency: /긴급|오늘|급하게/.test(value) ? '긴급' : '낮음', dept: '상품팀' };
+    }
+    if (/제휴|제안|도매|납품/.test(value)) {
+      return { category: '해당없음', urgency: '낮음', dept: '해당없음' };
+    }
+    return { category: '기타', urgency: '보통', dept: '고객지원팀' };
+  }
+
+  function parseEmail(input) {
+    const sender = String(input.sender || '').trim();
+    const subject = String(input.subject || '').trim();
+    const body = String(input.body || '').trim();
+    const text = `${subject}\n${body}`;
+    const { category, urgency, dept } = classifyEmail(text);
+    const requests = extractRequests(text);
+    return {
+      id: 0,
+      kind: 'contact',
+      channel: '메일',
+      at: input.at || nowLocalInput(),
+      name: sender || '보낸사람 미확인',
+      company: '',
+      case: category,
+      purpose: subject || '메일 문의',
+      commitments: ['문의 확인 후 회신드리겠습니다'],
+      requests: requests.length ? requests : ['문의 확인'],
+      unanswered: requests.length ? requests.join(' / ') : '문의 확인',
+      progress: '회신 대기',
+      reviewed: false,
+      mailMeta: { category, urgency, dept },
+      sourceType: '메일'
+    };
+  }
+
+  function parseSMS(input) {
+    const sender = String(input.sender || '').trim();
+    const subject = String(input.subject || '').trim();
+    const body = String(input.body || '').trim();
+    const text = body;
+    const { category, urgency, dept } = classifyEmail(text);
+    const requests = extractRequests(text);
+    return {
+      id: 0,
+      kind: 'contact',
+      channel: '문자',
+      at: input.at || nowLocalInput(),
+      name: sender || '보낸사람 미확인',
+      company: '',
+      case: category,
+      purpose: subject || body.split(/(?<=[.!?])\s+/)[0] || '문자 메시지',
+      commitments: ['문의 확인 후 회신드리겠습니다'],
+      requests: requests.length ? requests : ['문의 확인'],
+      unanswered: requests.length ? requests.join(' / ') : '문의 확인',
+      progress: '회신 대기',
+      reviewed: false,
+      mailMeta: { category, urgency, dept },
+      sourceType: '문자'
+    };
+  }
+
+  function parseMessage(input) {
+    return String(input.kind || '메일') === '문자' ? parseSMS(input) : parseEmail(input);
+  }
+
+  function parseText(input) {
+    const kind = String(input.kind || '메일') === '문자' ? '문자' : '메일';
+    const raw = String(input.value || input.text || '').trim();
+    if (!raw) return null;
+    const at = input.at || nowLocalInput();
+    const lines = raw.split(/\r?\n/);
+    let sender = '';
+    let subject = '';
+    let body = raw;
+    if (kind === '메일') {
+      const senderMatch = raw.match(/^(?:보낸사람|보낸\s*사람|from)\s*[:：]\s*(.+)$/im);
+      const subjectMatch = raw.match(/^(?:제목|subject)\s*[:：]\s*(.+)$/im);
+      const bodyMatch = raw.match(/^(?:본문|body)\s*[:：]\s*([\s\S]*)$/im);
+      if (senderMatch) sender = senderMatch[1].trim();
+      if (subjectMatch) subject = subjectMatch[1].trim();
+      if (bodyMatch) {
+        body = bodyMatch[1].trim();
+      } else {
+        body = raw.replace(/^(?:보낸사람|보낸\s*사람|from|제목|subject|본문|body)\s*[:：].*$/im, '').trim();
+      }
+      if (!subject) {
+        const firstBreak = raw.search(/(?<=[.!?])\s+/);
+        const firstSentence = firstBreak > -1 ? raw.slice(0, firstBreak + 1).trim() : raw.trim();
+        const rest = firstBreak > -1 ? raw.slice(firstBreak + 1).trim() : '';
+        if (/(주문|배송|환불|교환|반품|문의|수량|재고|결제|상품|규격|구성|호환|파손|깨|찢|구겨|접혀|포장|제휴|제안|광고)/i.test(firstSentence)) {
+          subject = firstSentence;
+          body = rest;
+        } else {
+          subject = '메일';
+          body = raw;
+        }
+      }
+    } else {
+      const senderMatch = raw.match(/^(?:보낸사람|보낸\s*사람|from)\s*[:：]\s*(.+)$/im);
+      if (senderMatch) sender = senderMatch[1].trim();
+      body = raw.replace(/^(?:보낸사람|보낸\s*사람|from)\s*[:：].*$/im, '').trim();
+    }
+    const record = kind === '문자' ? parseSMS({ sender, subject: '', body, at }) : parseEmail({ sender, subject, body, at });
+    record.sourceType = '텍스트';
+    return record;
+  }
+
+  async function addRawTextRecord() {
+    const kind = document.getElementById('messageKind').value;
+    const text = document.getElementById('mailRawText').value;
+    const at = document.getElementById('mailAt').value || nowLocalInput();
+    if (!text.trim()) {
+      document.getElementById('mailError').textContent = '원문 텍스트를 입력해 주세요.';
+      return;
+    }
+    let record;
+    if (document.getElementById('llmMode').value === 'solar') {
+      try {
+        record = await extractWithSolar(text, kind, at);
+      } catch (error) {
+        document.getElementById('mailError').textContent = `Solar 추출 실패: ${error.message} — 대체 요약 없이 추가하지 않았어요.`;
+        return;
+      }
+    } else {
+      record = parseText({ kind, text, at });
+      if (!record) {
+        document.getElementById('mailError').textContent = '텍스트를 해석하지 못했어요.';
+        return;
+      }
+    }
+    record.id = Math.max(0, ...records.map((item) => item.id)) + 1;
+    records.push(record);
+    selectedId = record.id;
+    document.getElementById('mailForm').reset();
+    document.getElementById('mailAt').value = nowLocalInput();
+    document.getElementById('mailError').textContent = '';
+    save();
+    renderAll();
+  }
+
+  function addMailRecord(event) {
+    event.preventDefault();
+    const sender = document.getElementById('mailSender').value.trim();
+    const subject = document.getElementById('mailSubject').value.trim();
+    const body = document.getElementById('mailBody').value.trim();
+    const at = document.getElementById('mailAt').value || nowLocalInput();
+    const kind = document.getElementById('messageKind').value;
+    if (!sender && !subject && !body) {
+      document.getElementById('mailError').textContent = '보낸사람/제목/본문 중 하나 이상 입력해 주세요.';
+      return;
+    }
+    const record = parseMessage({ kind, sender, subject, body, at });
+    record.id = Math.max(0, ...records.map((item) => item.id)) + 1;
+    records.push(record);
+    selectedId = record.id;
+    document.getElementById('mailForm').reset();
+    document.getElementById('mailAt').value = nowLocalInput();
+    document.getElementById('mailError').textContent = '';
+    save();
+    renderAll();
+  }
+
+  function loadMailSample() {
+    const sample = [...SAMPLE_EMAILS, ...SAMPLE_MESSAGES].find((item) => item.id === document.getElementById('mailSample').value);
+    if (!sample) return;
+    document.getElementById('messageKind').value = sample.id.startsWith('S') ? '문자' : '메일';
+    document.getElementById('mailSender').value = sample.sender;
+    document.getElementById('mailSubject').value = sample.subject || '';
+    document.getElementById('mailBody').value = sample.body;
+    document.getElementById('mailAt').value = nowLocalInput();
+  }
+
+  const FIXTURES = [
+    {
+      id: 'F01',
+      name: '정상 단일 기록',
+      records: [{
+        id: 101, channel: '메일', at: '2026-12-22T09:40', name: '이수민', company: '청우상사',
+        case: '견적서 일정', purpose: '견적서 일정 확인',
+        commitments: ['다음 주 월요일까지 견적서를 보내드리겠습니다'],
+        requests: ['다음 주 화요일까지 견적서를 받을 수 있을까요?'],
+        unanswered: '', progress: '회신 대기'
+      }],
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-28', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F02',
+      name: '모호/정보 없음',
+      records: [{
+        id: 102, channel: '문자', at: '2026-12-22T10:00', name: '박서연', company: '다온상사',
+        case: '상품 문의', purpose: '상품 재고 문의',
+        commitments: [], requests: ['재고 확인'], unanswered: '', progress: '확인 필요'
+      }],
+      expect: { cardItems: 5, required: 0, optional: 0, due: '', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F03',
+      name: '갱신/병합',
+      records: [
+        {
+          id: 103, channel: '메일', at: '2026-12-22T09:40', name: '이수민', company: '청우상사',
+          case: '견적서 일정', purpose: '견적서 일정 확인',
+          commitments: ['다음 주 월요일까지 견적서를 보내드리겠습니다'],
+          requests: ['다음 주 화요일까지 견적서를 받을 수 있을까요?'],
+          unanswered: '', progress: '회신 대기'
+        },
+        {
+          id: 104, channel: '통화', at: '2026-12-23T16:20', name: '이수민', company: '청우상사',
+          case: '견적서 일정', purpose: '견적서 기한과 방문 일정',
+          commitments: ['다음 주 수요일까지 견적서를 보내드리겠습니다', '[선택] 가능하면 회의 자료도 보내드리겠습니다'],
+          requests: ['다음 주 수요일까지 견적서를 받을 수 있을까요?', '방문 일정을 다음 주 목요일에 조율할 수 있을까요?'],
+          unanswered: '담당자 연결 요청', progress: '회신 대기'
+        }
+      ],
+      selectedId: 104,
+      expect: { cardItems: 5, required: 1, optional: 1, due: '2026-12-30', unanswered: '담당자 연결 요청', caseRecords: 2, participants: 1 }
+    },
+    {
+      id: 'F04',
+      name: '필수/선택 추천',
+      records: [{
+        id: 105, channel: '문자', at: '2026-12-24T10:00', name: '최민지', company: '새빛상사',
+        case: '계약 일정', purpose: '계약 일정 확인',
+        commitments: ['내일까지 계약서를 보내드리겠습니다', '[선택] 가능하면 초안도 먼저 보내드리겠습니다'],
+        requests: ['계약 일정 확인'], unanswered: '', progress: '회신 대기'
+      }],
+      expect: { cardItems: 5, required: 1, optional: 1, due: '2026-12-25', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F05',
+      name: '같은 문구/다른 방향',
+      records: [
+        {
+          id: 106, channel: '문자', at: '2026-12-24T11:00', name: '최민지', company: '새빛상사',
+          case: '계약 일정', purpose: '계약 일정 확인',
+          commitments: [], requests: ['계약 일정 확인'], unanswered: '계약 일정 확인', progress: '확인 중'
+        },
+        {
+          id: 107, channel: '메일', at: '2026-12-24T11:30', name: '최민지', company: '새빛상사',
+          case: '계약 일정', purpose: '계약 일정 재확인',
+          commitments: ['내일 계약서를 보내드리겠습니다'],
+          requests: ['계약 일정 확인'], unanswered: '', progress: '회신 대기'
+        }
+      ],
+      selectedId: 107,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-25', unanswered: '', caseRecords: 2, participants: 1 }
+    },
+    {
+      id: 'F06',
+      name: '상태 충돌/모호',
+      records: [
+        {
+          id: 108, channel: '통화', at: '2026-12-27T10:00', name: '정이든', company: '푸른상사',
+          case: '문의', purpose: '문의 접수',
+          commitments: [], requests: ['문의 접수'], unanswered: '담당자 연결 요청', progress: '일정 확인 중'
+        },
+        {
+          id: 109, channel: '문자', at: '2026-12-27T11:00', name: '정이든', company: '푸른상사',
+          case: '문의', purpose: '문의 확인',
+          commitments: ['내일 회신드리겠습니다'],
+          requests: ['문의 확인'], unanswered: '배송 일정 확인', progress: '회신 대기'
+        }
+      ],
+      selectedId: 109,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-28', unanswered: '배송 일정 확인', caseRecords: 2, participants: 1 }
+    },
+    {
+      id: 'F07',
+      name: '1건 기록',
+      records: [{
+        id: 110, channel: '메모', at: '2026-12-28T09:00', name: '', company: '',
+        case: '개인 메모', purpose: '메모 확인',
+        commitments: [], requests: [], unanswered: '', progress: '확인 필요'
+      }],
+      expect: { cardItems: 5, required: 0, optional: 0, due: '', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F08',
+      name: '빈/null/누락',
+      records: [{
+        id: 111, channel: '통화', at: '2026-12-28T10:00', name: '', company: '',
+        case: '', purpose: '', commitments: [], requests: [], unanswered: '', progress: ''
+      }],
+      expect: { cardItems: 5, required: 0, optional: 0, due: '', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F09',
+      name: '다자/양방향',
+      records: [
+        {
+          id: 112, channel: '메일', at: '2026-12-29T11:00', name: '김하늘', company: '한빛물류',
+          case: '배송 일정', purpose: '배송 확인',
+          commitments: [], requests: ['배송 확인'], unanswered: '', progress: '확인 중'
+        },
+        {
+          id: 113, channel: '문자', at: '2026-12-29T11:30', name: '박서준', company: '다온상사',
+          case: '배송 일정', purpose: '배송 확인',
+          commitments: ['내일 회신드리겠습니다'],
+          requests: ['배송 확인'], unanswered: '', progress: '회신 대기'
+        }
+      ],
+      selectedId: 113,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-30', unanswered: '', caseRecords: 2, participants: 2 }
+    },
+    {
+      id: 'F10',
+      name: '질문/약속 경계',
+      records: [{
+        id: 114, channel: '메일', at: '2026-12-30T09:00', name: '정이든', company: '푸른상사',
+        case: '문의', purpose: '환불 가능 여부',
+        commitments: ['내일까지 회신드리겠습니다'],
+        requests: ['환불이 가능한가요?'], unanswered: '', progress: '회신 대기'
+      }],
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-31', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F11',
+      name: '진행 전이/내 말 포함',
+      records: [
+        {
+          id: 115, channel: '통화', at: '2026-12-31T10:00', name: '정이든', company: '푸른상사',
+          case: '문의', purpose: '문의 접수',
+          commitments: [], requests: ['문의 접수'], unanswered: '', progress: '접수'
+        },
+        {
+          id: 116, channel: '문자', at: '2027-01-01T11:00', name: '정이든', company: '푸른상사',
+          case: '문의', purpose: '문의 확인',
+          commitments: ['내일 회신드리겠습니다'],
+          requests: ['문의 확인'], unanswered: '문의 접수', progress: '회신 대기'
+        }
+      ],
+      selectedId: 116,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2027-01-02', unanswered: '문의 접수', caseRecords: 2, participants: 1 }
+    },
+    {
+      id: 'F12',
+      name: '구어/오탈자/메모',
+      records: [{
+        id: 117, channel: '메모', at: '2027-01-02T08:00', name: '오세라', company: '',
+        case: '메모', purpose: '구어 메모',
+        commitments: ['내일 보내기', '[선택] 가능하면 빨리'],
+        requests: ['확인'], unanswered: '', progress: '메모'
+      }],
+      expect: { cardItems: 5, required: 1, optional: 1, due: '2027-01-03', unanswered: '', caseRecords: 1, participants: 1 }
+    },
+    {
+      id: 'F13',
+      name: '업무 메모/갱신',
+      records: [
+        {
+          id: 118, channel: '메일', at: '2027-01-03T09:00', name: '이수민', company: '청우상사',
+          case: '견적서 일정', purpose: '견적서 확인',
+          commitments: ['다음 주 수요일까지 견적서를 보내드리겠습니다'],
+          requests: ['견적서 확인'], unanswered: '견적서 확인', progress: '회신 대기'
+        },
+        {
+          id: 119, kind: 'work', channel: '업무 메모', at: '2027-01-04T10:00', name: '', company: '',
+          case: '견적서 일정', purpose: '견적서 발송', task: '견적서 발송', status: '진행',
+          nextAction: '수신 확인', deadline: '2027-01-05', source: '업무 메모',
+          commitments: [], requests: [], unanswered: '', progress: '진행'
+        },
+        {
+          id: 120, channel: '문자', at: '2027-01-05T11:00', name: '이수민', company: '청우상사',
+          case: '견적서 일정', purpose: '견적서 수신 확인',
+          commitments: ['내일 회신드리겠습니다'],
+          requests: ['견적서 수신 확인'], unanswered: '견적서 수신 확인', progress: '회신 대기'
+        }
+      ],
+      selectedId: 120,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2027-01-06', unanswered: '견적서 수신 확인', caseRecords: 3, participants: 1, works: 1, mergeIncludes: '갱신' }
+    },
+    {
+      id: 'F14',
+      name: '완료/업무 메모',
+      records: [
+        {
+          id: 121, channel: '메일', at: '2027-01-06T09:00', name: '최민지', company: '새빛상사',
+          case: '계약 일정', purpose: '계약 일정 확인',
+          commitments: ['내일 계약서를 보내드리겠습니다'],
+          requests: ['계약 일정 확인'], unanswered: '계약 일정 확인', progress: '회신 대기'
+        },
+        {
+          id: 122, kind: 'work', channel: '업무 메모', at: '2027-01-07T10:00', name: '', company: '',
+          case: '계약 일정', purpose: '계약서 작성', task: '계약서 작성', status: '완료',
+          nextAction: '', deadline: '2027-01-07', source: '업무 메모',
+          commitments: [], requests: [], unanswered: '', progress: '완료'
+        }
+      ],
+      selectedId: 121,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2027-01-07', unanswered: '계약 일정 확인', caseRecords: 2, participants: 1, works: 1, mergeIncludes: '완료' }
+    },
+    {
+      id: 'F15',
+      name: '상태 충돌/모호',
+      records: [
+        {
+          id: 123, channel: '통화', at: '2027-01-08T09:00', name: '정이든', company: '푸른상사',
+          case: '문의', purpose: '문의 접수',
+          commitments: [], requests: ['문의 접수'], unanswered: '담당자 연결 요청', progress: '확인 필요'
+        },
+        {
+          id: 124, kind: 'work', channel: '업무 메모', at: '2027-01-09T10:00', name: '', company: '',
+          case: '문의', purpose: '문의 처리', task: '문의 처리', status: '보류',
+          nextAction: '확인 후 회신', deadline: '2027-01-10', source: '업무 메모',
+          commitments: [], requests: [], unanswered: '', progress: '보류'
+        }
+      ],
+      selectedId: 124,
+      expect: { cardItems: 5, required: 0, optional: 0, due: '', unanswered: '확인 후 회신', caseRecords: 2, participants: 1, works: 1, mergeIncludes: '확인' }
+    },
+    {
+      id: 'F16',
+      name: '메일/수량 변경',
+      mail: {
+        sender: '김수아',
+        subject: '주문 수량을 바꾸고 싶어요',
+        body: '어제 검정 젤 볼펜 20자루를 주문했는데 사무실 인원이 늘어서 24자루로 바꾸고 싶습니다. 아직 결제 전 상태라 수량만 고치면 될 것 같은데, 어떻게 하면 되는지 알려 주세요.'
+      },
+      expect: { category: '주문', requestIncludes: '24자루', case: '주문', dept: '고객지원팀' }
+    },
+    {
+      id: 'F17',
+      name: '메일/배송 확인',
+      mail: {
+        sender: '박도윤',
+        subject: '결제했는데 배송이 안 와요',
+        body: '3일 전에 결제하고 주문 완료 문자까지 받았습니다. 그런데 운송장 번호로 조회해도 아무 정보가 나오지 않습니다. 지금 어디쯤 와 있는지 확인해 주세요.'
+      },
+      expect: { category: '배송', requestIncludes: '운송장', case: '배송', dept: '물류팀' }
+    },
+    {
+      id: 'F18',
+      name: '메일/환불',
+      mail: {
+        sender: '조현우',
+        subject: '환불 문의',
+        body: '15일 전에 결제한 클리어파일 세트가 같은 것을 이미 가지고 있어서 필요가 없습니다. 뜯지 않은 새 상품입니다. 환불받고 싶습니다.'
+      },
+      expect: { category: '환불', requestIncludes: '환불', case: '환불', dept: '재무팀' }
+    },
+    {
+      id: 'F19',
+      name: '메일/포장 불만',
+      mail: {
+        sender: '한지우',
+        subject: '포장이 너무 허술했습니다',
+        body: '오늘 받은 상자의 테이프가 반쯤 풀려 있었고 완충재도 거의 없었습니다. 다행히 안의 상품은 멀쩡하지만 이런 포장이면 불안합니다. 사과와 함께 포장 방식을 개선해 주세요.'
+      },
+      expect: { category: '불만', requestIncludes: '포장', case: '불만', dept: '고객지원팀' }
+    },
+    {
+      id: 'F20',
+      name: '메일/제휴 제안',
+      mail: {
+        sender: '(주)새빛오피스',
+        subject: '사무용품 납품 제휴 제안',
+        body: '안녕하세요, 새빛오피스입니다. 저희는 문구점과 학원에 사무용품을 도매가로 납품하고 있습니다. 제휴 조건과 단가표를 보내 드리고 싶으니 담당자 연락처를 알려 주세요.'
+      },
+      expect: { category: '해당없음', requestIncludes: '연락처', case: '해당없음', dept: '해당없음' }
+    },
+    {
+      id: 'F21',
+      name: '문자/배송 확인',
+      sms: {
+        sender: '도하늘',
+        subject: '',
+        body: '결제한 지 6일이 지났는데 상품이 아직 도착하지 않았습니다. 언제쯤 오는지 확인해 주세요.'
+      },
+      expect: { category: '배송', requestIncludes: '도착', case: '배송', dept: '물류팀' }
+    },
+    {
+      id: 'F22',
+      name: '문자/환불',
+      sms: {
+        sender: '박도윤',
+        subject: '',
+        body: '15일 전에 산 클리어파일이 필요 없어서 환불하고 싶습니다. 뜯지 않은 새 상품이에요. 환불 처리해 주세요.'
+      },
+      expect: { category: '환불', requestIncludes: '환불', case: '환불', dept: '재무팀' }
+    },
+    {
+      id: 'F23',
+      name: '문자/수량 변경',
+      sms: {
+        sender: '최민지',
+        subject: '',
+        body: '볼펜을 24자루로 바꾸고 싶은데 결제 전이에요. 어떻게 하면 되는지 알려 주세요.'
+      },
+      expect: { category: '주문', requestIncludes: '24자루', case: '주문', dept: '고객지원팀' }
+    },
+    {
+      id: 'F24',
+      name: '문자/포장 불만',
+      sms: {
+        sender: '한지우',
+        subject: '',
+        body: '오늘 받은 상자 테이프가 풀려 있고 완충재도 없었어요. 포장을 개선해 주세요.'
+      },
+      expect: { category: '불만', requestIncludes: '포장', case: '불만', dept: '고객지원팀' }
+    },
+    {
+      id: 'F25',
+      name: '문자/파손 배송',
+      sms: {
+        sender: '배서연',
+        subject: '',
+        body: '택배 상자 윗면이 눌려서 만년필 케이스가 깨졌어요. 새 상품으로 보내 주세요.'
+      },
+      expect: { category: '배송', requestIncludes: '깨', case: '배송', dept: '물류팀' }
+    },
+    {
+      id: 'F26',
+      name: '텍스트/메일 환불',
+      text: {
+        kind: '메일',
+        at: '2026-12-25T10:00',
+        value: '보낸사람: 조현우\n제목: 환불 요청\n본문: 15일 전에 산 클리어파일이 필요 없어요. 뜯지 않은 새 상품이에요. 환불해 주세요.'
+      },
+      expect: { category: '환불', requestIncludes: '환불', case: '환불', dept: '재무팀' }
+    },
+    {
+      id: 'F27',
+      name: '텍스트/문자 배송',
+      text: {
+        kind: '문자',
+        at: '2026-12-25T11:00',
+        value: '결제한 지 6일이 지났는데 상품이 아직 도착하지 않았어요. 언제쯤 오는지 확인해 주세요.'
+      },
+      expect: { category: '배송', requestIncludes: '도착', case: '배송', dept: '물류팀' }
+    },
+    {
+      id: 'F28',
+      name: '텍스트/긴급 배송',
+      text: {
+        kind: '메일',
+        at: '2026-12-25T12:00',
+        value: '보낸사람: 도하늘\n제목: 배송이 아직 안 왔어요\n본문: 오늘 안에 받아야 해요. 언제 도착하는지 확인해 주세요.'
+      },
+      expect: { category: '배송', requestIncludes: '도착', case: '배송', dept: '물류팀', urgency: '긴급' }
+    },
+    {
+      id: 'F29',
+      name: '텍스트/무관 광고',
+      text: {
+        kind: '메일',
+        at: '2026-12-25T13:00',
+        value: '보낸사람: 광고팀\n제목: 정수기 렌탈 특가\n본문: 3년 약정 시 첫 달 렌탈료를 받지 않습니다. 수신을 원하지 않으면 회신해 주세요.'
+      },
+      expect: { category: '기타', requestIncludes: '회신', case: '기타', dept: '고객지원팀' }
+    },
+    {
+      id: 'F30',
+      name: '텍스트/문자 수량',
+      text: {
+        kind: '문자',
+        at: '2026-12-25T14:00',
+        value: '볼펜 24자루로 바꾸고 싶은데 결제 전이에요. 어떻게 하면 되는지 알려 주세요.'
+      },
+      expect: { category: '주문', requestIncludes: '24자루', case: '주문', dept: '고객지원팀' }
+    },
+    {
+      id: 'F31',
+      name: '일반화/부분 정보-이름만',
+      suite: '일반화',
+      records: [{
+        id: 201, channel: '메일', at: '2026-12-29T10:00', name: '한지원', company: '',
+        case: '계약 일정', purpose: '계약 일정 확인',
+        commitments: ['내일 계약서를 보내드리겠습니다'],
+        requests: ['계약 일정 확인'], unanswered: '', progress: '회신 대기'
+      }],
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-30', caseRecords: 1, participants: 1, contextIncludes: '한지원' }
+    },
+    {
+      id: 'F32',
+      name: '일반화/부분 정보-회사만',
+      suite: '일반화',
+      records: [{
+        id: 202, channel: '문자', at: '2026-12-29T11:00', name: '', company: '새빛상사',
+        case: '계약 일정', purpose: '계약 일정 확인',
+        commitments: ['내일 계약서를 보내드리겠습니다'],
+        requests: ['계약 일정 확인'], unanswered: '', progress: '회신 대기'
+      }],
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-30', caseRecords: 1, participants: 1, contextIncludes: '새빛상사' }
+    },
+    {
+      id: 'F33',
+      name: '일반화/부분 정보-미확인',
+      suite: '일반화',
+      records: [{
+        id: 203, channel: '메일', at: '2026-12-29T12:00', name: '', company: '',
+        case: '배송 확인', purpose: '배송 확인',
+        commitments: [], requests: ['배송 확인'], unanswered: '배송 확인', progress: '회신 대기'
+      }],
+      expect: { cardItems: 5, required: 0, optional: 0, due: '', caseRecords: 1, participants: 1, contextIncludes: '대상 미확인' }
+    },
+    {
+      id: 'F34',
+      name: '일반화/부분 정보/다른 연락',
+      suite: '일반화',
+      records: [
+        {
+          id: 204, channel: '메일', at: '2026-12-30T09:00', name: '한지원', company: '',
+          case: '계약 일정', purpose: '계약 일정 확인',
+          commitments: ['내일 계약서를 보내드리겠습니다'],
+          requests: ['계약 일정 확인'], unanswered: '', progress: '회신 대기'
+        },
+        {
+          id: 205, channel: '문자', at: '2026-12-30T10:00', name: '', company: '새빛상사',
+          case: '계약 일정', purpose: '계약 일정 확인',
+          commitments: [], requests: ['계약 일정 확인'], unanswered: '계약 일정 확인', progress: '회신 대기'
+        }
+      ],
+      selectedId: 204,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2026-12-31', caseRecords: 2, participants: 2, contextIncludes: ['한지원', '새빛상사'] }
+    },
+    {
+      id: 'F35',
+      name: '일반화/다중 메시지/화자 변경',
+      suite: '일반화',
+      records: [
+        {
+          id: 206, channel: '메일', at: '2026-12-31T09:00', name: '김하늘', company: '한빛물류',
+          case: '배송 일정', purpose: '배송 확인',
+          commitments: [], requests: ['배송 확인'], unanswered: '', progress: '회신 대기'
+        },
+        {
+          id: 207, channel: '문자', at: '2026-12-31T10:00', name: '박서준', company: '다온상사',
+          case: '배송 일정', purpose: '배송 확인',
+          commitments: ['모레 회신드리겠습니다'],
+          requests: ['배송 확인'], unanswered: '', progress: '회신 대기'
+        },
+        {
+          id: 208, kind: 'work', channel: '업무 메모', at: '2027-01-01T11:00', name: '', company: '',
+          case: '배송 일정', purpose: '배송 확인', task: '배송 확인', status: '진행',
+          nextAction: '고객 답변', deadline: '2027-01-02', source: '업무 메모',
+          commitments: [], requests: [], unanswered: '', progress: '진행'
+        }
+      ],
+      selectedId: 207,
+      expect: { cardItems: 5, required: 1, optional: 0, due: '2027-01-02', caseRecords: 3, participants: 2, works: 1, mergeIncludes: '갱신' }
+    },
+    {
+      id: 'F36',
+      name: '일반화/텍스트 헤더 없음',
+      suite: '일반화',
+      text: {
+        kind: '메일',
+        at: '2027-01-02T09:00',
+        value: '배송이 아직 안 왔어요. 언제 도착하는지 확인해 주세요.'
+      },
+      expect: { category: '배송', requestIncludes: '도착', case: '배송', dept: '물류팀' }
+    },
+    {
+      id: 'F37',
+      name: '일반화/텍스트 모호/가능 여부',
+      suite: '일반화',
+      text: {
+        kind: '메일',
+        at: '2027-01-03T10:00',
+        value: '가능한가요?'
+      },
+      expect: { category: '기타', requestIncludes: '가능', case: '기타', dept: '고객지원팀' }
+    }
+  ];
+
+  function evaluateFixture(fixture) {
+    let originalRecords = records;
+    let originalSelected = selectedId;
+    try {
+      if (fixture.mail || fixture.sms) {
+        const parsed = fixture.mail ? parseEmail(fixture.mail) : parseSMS(fixture.sms);
+        const card = buildCard(parsed);
+        const checks = [
+          ['메일 분류', parsed.mailMeta.category === fixture.expect.category, `기대 ${fixture.expect.category}, 실제 ${parsed.mailMeta.category}예요.`],
+          ['요청 추출', parsed.requests.some((item) => item.includes(fixture.expect.requestIncludes)), `요청에 ‘${fixture.expect.requestIncludes}’가 보이는지 확인해요.`],
+          ['케이스/담당', parsed.case === fixture.expect.case && parsed.mailMeta.dept === fixture.expect.dept, `케이스 ${parsed.case}/담당 ${parsed.mailMeta.dept}`],
+          ['카드 5개', card.length === 5, `카드 ${card.length}개`]
+        ];
+        return { fixture, checks };
+      }
+      if (fixture.text) {
+        const parsed = parseText(fixture.text);
+        const card = buildCard(parsed);
+        const checks = [
+          ['텍스트 분류', parsed.mailMeta.category === fixture.expect.category, `기대 ${fixture.expect.category}, 실제 ${parsed.mailMeta.category}예요.`],
+          ['요청 추출', parsed.requests.some((item) => item.includes(fixture.expect.requestIncludes)), `요청에 ‘${fixture.expect.requestIncludes}’가 보이는지 확인해요.`],
+          ['케이스/담당', parsed.case === fixture.expect.case && parsed.mailMeta.dept === fixture.expect.dept, `케이스 ${parsed.case}/담당 ${parsed.mailMeta.dept}`],
+          ['카드 5개', card.length === 5, `카드 ${card.length}개`]
+        ];
+        if (fixture.expect.urgency) {
+          checks.push(['긴급도', parsed.mailMeta.urgency === fixture.expect.urgency, `기대 ${fixture.expect.urgency}, 실제 ${parsed.mailMeta.urgency}예요.`]);
+        }
+        return { fixture, checks };
+      }
+      records = fixture.records.map((item, index) => ({ ...item, id: item.id || 1000 + index }));
+      selectedId = fixture.selectedId || records[0].id;
+      const selected = records.find((item) => item.id === selectedId) || records[0];
+      const card = buildCard(selected);
+      const context = recordsForCase(selected);
+      const groups = selected.kind === 'work'
+        ? { required: [], optional: [] }
+        : commitmentGroups(selected.commitments, selected.at.slice(0, 10));
+      const merge = caseMergeSummary(context);
+      const contextText = context.map((item) => `${recordName(item)} ${item.purpose || ''} ${item.case || ''}`).join('\n');
+      const checks = [
+        ['카드 5개 항목', card.length === fixture.expect.cardItems, `기대 ${fixture.expect.cardItems}개, 실제 ${card.length}개예요.`],
+        ['필수/선택 개수', groups.required.length === fixture.expect.required && groups.optional.length === fixture.expect.optional, `기대 ${fixture.expect.required}/${fixture.expect.optional}, 실제 ${groups.required.length}/${groups.optional.length}예요.`]
+      ];
+      if (fixture.expect.due) {
+        checks.push(['기한 해석', card[2].text.includes(fixture.expect.due), `기한에 ${fixture.expect.due}가 보이는지 확인해요.`]);
+      }
+      if (fixture.expect.unanswered !== undefined) {
+        checks.push(['미답변/기록 없음', card[3].text.includes(fixture.expect.unanswered || '기록 없음'), '미답변/기록 없음 표시를 확인해요.']);
+      }
+      checks.push(['같은 건 기록 수', context.length === fixture.expect.caseRecords, `기대 ${fixture.expect.caseRecords}건, 실제 ${context.length}건이에요.`]);
+      if (fixture.expect.participants) {
+        const contacts = context.filter((item) => item.kind !== 'work');
+        const count = new Set(contacts.map(recordName)).size;
+        checks.push(['참여 인원', count === fixture.expect.participants, `기대 ${fixture.expect.participants}명, 실제 ${count}명이에요.`]);
+      }
+      if (fixture.expect.works !== undefined) {
+        checks.push(['업무 메모 수', merge.works.length === fixture.expect.works, `기대 ${fixture.expect.works}건, 실제 ${merge.works.length}건이에요.`]);
+      }
+      if (fixture.expect.mergeIncludes) {
+        checks.push(['병합 판단', merge.decisions.some((item) => item.includes(fixture.expect.mergeIncludes)), `병합 판단에 ‘${fixture.expect.mergeIncludes}’가 보이는지 확인해요.`]);
+      }
+      if (fixture.expect.contextIncludes) {
+        const wanted = Array.isArray(fixture.expect.contextIncludes) ? fixture.expect.contextIncludes : [fixture.expect.contextIncludes];
+        const missing = wanted.filter((item) => !contextText.includes(item));
+        checks.push(['맥락 표시', missing.length === 0, missing.length ? `기대: ${missing.join(' / ')}` : '맥락에 표시돼요.']);
+      }
+      return { fixture, checks };
+    } finally {
+      records = originalRecords;
+      selectedId = originalSelected;
+    }
+  }
+
+  function renderFixtureResults(results) {
+    const passed = results.filter((result) => result.checks.every(([, ok]) => ok)).length;
+    document.getElementById('fixtureSummary').textContent = `${passed}/${results.length} 통과`;
+    document.getElementById('fixtureResults').innerHTML = `<p class="summary-line"><strong>${passed}/${results.length}</strong> 픽스처 통과</p>` + results.map(({ fixture, checks }) => {
+      const ok = checks.every(([, value]) => value);
+      return `<p class="summary-line"><strong>${escapeHtml(fixture.id)} ${escapeHtml(fixture.name)}</strong> — ${ok ? '통과' : '확인 필요'}</p>` + checks.map(([label, value, note]) => `<div class="check-row ${value ? 'pass' : 'fail'}"><span class="check-mark">${value ? '통과' : '확인 필요'}</span><span class="check-label">${escapeHtml(label)}</span><span class="check-note">${escapeHtml(note)}</span></div>`).join('');
+    }).join('');
+  }
+
+  function runFixture(id) {
+    const fixture = FIXTURES.find((item) => item.id === id);
+    if (!fixture) return;
+    renderFixtureResults([evaluateFixture(fixture)]);
+  }
+
+  function runAllFixtures() {
+    renderFixtureResults(FIXTURES.map((fixture) => evaluateFixture(fixture)));
+  }
+
+  function renderFixtureList() {
+    document.getElementById('fixtureList').innerHTML = FIXTURES.map((fixture) => {
+      const suite = fixture.suite === '일반화' ? '일반화/홀드아웃' : '회귀';
+      return `<button type="button" class="record-item" data-fixture="${fixture.id}">
+        <span class="record-top"><strong>${escapeHtml(fixture.name)}</strong><span>${escapeHtml(fixture.id)} · ${escapeHtml(suite)}</span></span>
+        <p class="record-purpose">기록 ${fixture.records ? fixture.records.length : 1}건 · 카드 ${fixture.expect.cardItems || 5}개 기대</p>
+      </button>`;
+    }).join('');
+  }
+
+  function setField(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.value = value;
+  }
+
+  function renderRegressionResults(results) {
+    const passed = results.filter(([, ok]) => ok).length;
+    document.getElementById('regressionSummary').textContent = `${passed}/${results.length} 통과`;
+    document.getElementById('regressionResults').innerHTML = results.map(([label, ok, note]) => `<div class="check-row ${ok ? 'pass' : 'fail'}"><span class="check-mark">${ok ? '통과' : '확인 필요'}</span><span class="check-label">${escapeHtml(label)}</span><span class="check-note">${escapeHtml(note)}</span></div>`).join('');
+  }
+
+  function runAutomatedRegression() {
+    const backup = {
+      records: clone(records),
+      selectedId,
+      status,
+      saved: localStorage.getItem(STORAGE_KEY)
+    };
+    const results = [];
+    try {
+      const fixtureResults = FIXTURES.map((fixture) => evaluateFixture(fixture));
+      const fixturePassed = fixtureResults.filter((result) => result.checks.every(([, ok]) => ok)).length;
+      results.push(['픽스처 전체', fixturePassed === FIXTURES.length, `${fixturePassed}/${FIXTURES.length} 통과`]);
+      const sample = parseEmail(SAMPLE_EMAILS[0]);
+      results.push(['메일 파서/샘플', sample.mailMeta.category === '주문' && sample.requests.length > 0, `${sample.mailMeta.category}/${sample.requests.length}건`]);
+      const smsSample = parseSMS(SAMPLE_MESSAGES[0]);
+      results.push(['문자 파서/샘플', smsSample.channel === '문자' && smsSample.requests.length > 0, `${smsSample.channel}/${smsSample.requests.length}건`]);
+      const textSample = parseText({ kind: '메일', at: nowLocalInput(), value: '보낸사람: 조현우\n제목: 환불 요청\n본문: 15일 전에 산 클리어파일이 필요 없어요. 뜯지 않은 새 상품이에요. 환불해 주세요.' });
+      results.push(['텍스트 파서/샘플', textSample.mailMeta.category === '환불' && textSample.requests.length > 0, `${textSample.mailMeta.category}/${textSample.requests.length}건`]);
+
+      records = clone(SEED).map((item) => ({ ...item, kind: item.kind || 'contact' }));
+      selectedId = records[records.length - 1].id;
+      status = 'AI 정리';
+      renderAll();
+      const seedSelected = records.find((item) => item.id === selectedId);
+      const seedCard = buildCard(seedSelected);
+      results.push(['시드 6건/카드 5항목', records.length === 6 && seedCard.length === 5, `기록 ${records.length}건/카드 ${seedCard.length}개`]);
+
+      setField('name', '회귀 상대');
+      setField('company', '회귀상사');
+      setField('case', '회귀 건');
+      setField('at', nowLocalInput());
+      setField('purpose', '연락 확인');
+      setField('progress', '회신 대기');
+      setField('commitments', '내일 회신드리겠습니다');
+      setField('requests', '연락 확인');
+      setField('unanswered', '연락 확인');
+      setField('channel', '통화');
+      document.getElementById('recordForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      renderAll();
+      const addedContact = records.find((item) => item.purpose === '연락 확인');
+      const contactCard = addedContact ? buildCard(addedContact) : [];
+      const contactCondition = !!addedContact && contactCard.length === 5;
+      results.push(['연락처 추가/카드', contactCondition, `기록 ${records.length}건/카드 ${contactCard.length}개/찾음 ${!!addedContact}`]);
+
+      setField('workCase', '회귀 건');
+      setField('workTask', '회귀 정산');
+      setField('workStatus', '진행');
+      setField('workDeadline', '2026-12-31');
+      setField('workNext', '회귀 확인');
+      setField('workSource', '업무 메모');
+      setField('workAt', nowLocalInput());
+      document.getElementById('workForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      renderAll();
+      const addedWork = records.find((item) => item.task === '회귀 정산');
+      const contextText = document.getElementById('context').textContent;
+      results.push(['업무 메모/맥락/병합', !!addedWork && records.length === 8 && contextText.includes('회귀 정산') && contextText.includes('병합/상태'), `기록 ${records.length}건`]);
+      const cardSelected = addedWork || records[0];
+      results.push(['카드 3종 렌더', workMergeItems(cardSelected).length === 5 && contactContextItems(cardSelected).length === 5 && unifiedItems(cardSelected).length === 5, '업무/연락/통합 카드 5개 항목']);
+
+      const saved = save();
+      const restored = saved ? JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') : null;
+      const saveCondition = !!restored && restored.records.length === records.length && restored.status === status && restored.selectedId === selectedId;
+      results.push(['저장 후 새로 열기 시뮬레이션', saveCondition, `기록 ${restored ? restored.records.length : 0}건`]);
+      const contactResults = runContactMatchChecks();
+      results.push(['연락처/매칭 홀드아웃', contactResults.every(([, ok]) => ok), `${contactResults.filter(([, ok]) => ok).length}/${contactResults.length} 통과`]);
+    } catch (error) {
+      results.push(['자동 회귀 예외', false, String((error && error.message) || error)]);
+    } finally {
+      records = backup.records;
+      selectedId = backup.selectedId;
+      status = backup.status;
+      if (backup.saved) {
+        localStorage.setItem(STORAGE_KEY, backup.saved);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      renderAll();
+      setSaveUI(backup.saved ? JSON.parse(backup.saved) : null);
+      renderRegressionResults(results);
+    }
+  }
+
+  function runChecks() {
+    const selected = records.find((record) => record.id === selectedId);
+    if (!selected) {
+      document.getElementById('checks').innerHTML = '<p class="hint">기록이 없어요.</p>';
+      return;
+    }
+    const card = buildCard(selected);
+    const isWork = selected.kind === 'work';
+    const hasOptional = isWork || card.some((item) => item.text.includes('추천/선택'));
+    const hasRequired = isWork || card.some((item) => item.text.includes('꼭 해야 할 약속'));
+    const key = CHECK_KEY;
+    try {
+      localStorage.removeItem(key);
+      localStorage.setItem(key, JSON.stringify({ records, selectedId, status, savedAt: new Date().toISOString() }));
+      const restored = JSON.parse(localStorage.getItem(key));
+      var saveReload = restored && restored.records.length === records.length && restored.status === status;
+      localStorage.removeItem(key);
+    } catch (error) {
+      var saveReload = false;
+    }
+
+    const checks = [
+      ['카드 5개 항목', card.length === 5, '선택 기록의 카드 5항목을 확인해요.'],
+      ['카드 3종 렌더', workMergeItems(selected).length === 5 && contactContextItems(selected).length === 5 && unifiedItems(selected).length === 5, '업무/연락/통합 카드 5개 항목을 확인해요.'],
+      ['필수/선택 구분', isWork || hasRequired || hasOptional, isWork ? '업무 메모의 다음 할 일/상태를 확인해요.' : hasRequired && hasOptional ? '필수 약속과 추천/선택이 나뉘어 표시되는지 확인해요.' : '약속/추천 항목이 표시되면 통과예요.'],
+      ['업무/연락 구분', selected.kind === 'work' || selected.kind === 'contact', '기록 종류를 확인해요.'],
+      ['근거/출처 표시', card.every((item) => (item.evidence || '').length > 0), '각 항목에 근거/출처가 있는지 확인해요.'],
+      ['저장 후 새로 열기 시뮬레이션', saveReload, '임시 키에 저장한 뒤 다시 읽어 상태/기록 수를 확인해요.']
+    ];
+    document.getElementById('checks').innerHTML = checks.map(([label, ok, note]) => `<div class="check-row ${ok ? 'pass' : 'fail'}">
+        <span class="check-mark">${ok ? '통과' : '확인 필요'}</span>
+        <span class="check-label">${escapeHtml(label)}</span>
+        <span class="check-note">${escapeHtml(note)}</span>
+      </div>`).join('');
+  }
+
+  function renderAll() {
+    renderList();
+    const selected = records.find((record) => record.id === selectedId) || records[0];
+    if (selected) selectedId = selected.id;
+    renderViewSwitch(selected);
+    renderCard(selected);
+    renderContext(selected);
+    renderMeta();
+    renderSummary();
+    runChecks();
+  }
+
+  document.getElementById('recordForm').addEventListener('submit', addRecord);
+  document.getElementById('workForm').addEventListener('submit', addWorkRecord);
+  document.getElementById('recordList').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-id]');
+    if (!button) return;
+    selectedId = Number(button.dataset.id);
+    renderAll();
+  });
+  document.querySelectorAll('[data-card-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      cardView = button.dataset.cardView;
+      renderAll();
+    });
+  });
+  document.getElementById('toggleBtn').addEventListener('click', toggleStatus);
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const saved = save();
+    setSaveUI(saved);
+    renderAll();
+  });
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('resetDataBtn').addEventListener('click', reset);
+  document.getElementById('fixtureList').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-fixture]');
+    if (!button) return;
+    runFixture(button.dataset.fixture);
+  });
+  document.getElementById('runAllFixtures').addEventListener('click', runAllFixtures);
+  document.getElementById('runRegression').addEventListener('click', runAutomatedRegression);
+  document.getElementById('contactMatchForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    renderMatchResult(matchContact({
+      name: document.getElementById('matchName').value,
+      company: document.getElementById('matchCompany').value,
+      phone: document.getElementById('matchPhone').value,
+      email: document.getElementById('matchEmail').value
+    }));
+  });
+  document.getElementById('runContactTests').addEventListener('click', () => runContactMatchChecks());
+  renderContactList();
+
+  renderFixtureList();
+
+  const mailSample = document.getElementById('mailSample');
+  if (mailSample) {
+    mailSample.insertAdjacentHTML('beforeend', [...SAMPLE_EMAILS, ...SAMPLE_MESSAGES].map((item) => `<option value="${item.id}">${escapeHtml(item.id)} · ${escapeHtml(item.subject || item.body.slice(0, 30))}</option>`).join(''));
+  }
+  document.getElementById('mailForm').addEventListener('submit', addMailRecord);
+  document.getElementById('mailSampleBtn').addEventListener('click', loadMailSample);
+  document.getElementById('rawTextBtn').addEventListener('click', addRawTextRecord);
+
+  if (load()) {
+    setStatusUI(status);
+    setSaveUI(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+  } else {
+    setStatusUI('AI 정리');
+    setSaveUI(null);
+  }
+  renderAll();
+  runAutomatedRegression();
+})();
+</script>
+</body>
+</html>

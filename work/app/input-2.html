@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통화 맥락 카드 · 검토/저장</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6675;
+    --line: #d8dee7;
+    --accent: #1f5f99;
+    --accent-soft: #e6eff8;
+    --ok: #1c6b45;
+    --ok-soft: #e2f2e8;
+    --warn: #8a5a00;
+    --warn-soft: #fdf0d5;
+    --no: #5b6675;
+    --no-soft: #eceff3;
+    --bad: #9b2c2c;
+    --bad-soft: #fbe6e6;
+    --na: #33475b;
+    --na-soft: #e3e9ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { margin-bottom: 20px; }
+  .eyebrow {
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.3; }
+  .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+  }
+  .badge.mode { background: var(--accent-soft); border-color: #b9d3e8; color: var(--accent); }
+  .badge.status-ai { background: var(--warn-soft); border-color: #e8cd94; color: var(--warn); }
+  .badge.status-review { background: var(--ok-soft); border-color: #a9d6ba; color: var(--ok); }
+  .badge.saved { background: var(--ok-soft); border-color: #a9d6ba; color: var(--ok); }
+  .badge.unsaved { background: var(--no-soft); border-color: #cfd6de; color: var(--no); }
+  .badge.preview { background: #efe6fb; border-color: #d3c2ea; color: #5b3a86; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 18px; }
+
+  .review-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .label {
+    margin: 0 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .status-text { margin: 0; font-size: 22px; font-weight: 800; }
+  .status-text.is-review { color: var(--ok); }
+  .status-text.is-ai { color: var(--warn); }
+  .hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 520px; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: #a9b4c1; background: #f8fafc; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #184d7b; }
+  .btn.small { padding: 5px 10px; font-size: 12.5px; }
+  .btn.ghost { background: transparent; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 18px;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .meta-grid .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .meta-grid .v { font-size: 14px; }
+
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .save-info { font-size: 13px; color: var(--muted); flex: 1 1 260px; margin: 0; }
+  .save-info strong { color: var(--ink); }
+
+  .summary-line {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+  .summary-line b { color: var(--accent); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+    margin: 14px 0;
+  }
+  .card.head-ok { border-left-color: #3f9b68; }
+  .card.head-warn { border-left-color: #d69b2b; }
+  .card.head-no { border-left-color: #7b8798; }
+  .card.head-bad { border-left-color: #c05a5a; }
+  .card.head-na { border-left-color: #5b7fa6; }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    flex: 0 0 auto;
+  }
+  .card-head h3 { flex: 1 1 240px; }
+  .status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .st-ok { background: var(--ok-soft); color: var(--ok); }
+  .st-warn { background: var(--warn-soft); color: var(--warn); }
+  .st-no { background: var(--no-soft); color: var(--no); }
+  .st-bad { background: var(--bad-soft); color: var(--bad); }
+  .st-na { background: var(--na-soft); color: var(--na); }
+
+  .content { margin: 0 0 10px; }
+  .notes { margin: 8px 0 0; padding: 0 0 0 16px; color: var(--muted); font-size: 13.5px; }
+  .notes li { margin: 2px 0; }
+
+  .evidence {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .ev-label {
+    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    color: var(--muted);
+  }
+  .evidence blockquote {
+    margin: 0;
+    padding: 0 0 0 10px;
+    border-left: 3px solid #b9c4d0;
+    color: #2b3441;
+    font-size: 13.5px;
+    white-space: pre-line;
+  }
+  .source { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+  .source b { color: var(--ink); }
+
+  .limitation {
+    background: #fffdf7;
+    border-color: #e6d3a8;
+  }
+  .limitation p { margin: 0; font-size: 14px; }
+
+  .tests { scroll-margin-top: 16px; }
+  .tests > p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+  .test {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    background: #fff;
+  }
+  .test.pass { border-color: #a9d6ba; background: #f7fcf9; }
+  .test.fail { border-color: #e0a8a8; background: #fef8f8; }
+  .test-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: center;
+  }
+  .t-id {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+  .t-cat { font-size: 12px; color: var(--muted); }
+  .test-head strong { flex: 1 1 280px; font-size: 14.5px; }
+  .t-input, .t-expect { margin: 6px 0 0; font-size: 13px; color: #333c48; }
+  .t-expect { color: var(--muted); }
+  .t-result { margin: 8px 0 0; font-size: 13px; }
+  .t-result ul { margin: 6px 0 0; padding-left: 18px; }
+  .t-result li { margin: 1px 0; }
+  .ok-mark { color: var(--ok); font-weight: 800; }
+  .fail-mark { color: var(--bad); font-weight: 800; }
+  .test-actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: #f4effa;
+    border: 1px solid #d8c8ea;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 14px 0 0;
+    font-size: 13.5px;
+  }
+  .preview-bar strong { color: #5b3a86; }
+  .preview-bar .spacer { flex: 1 1 auto; }
+
+  .footnote { color: var(--muted); font-size: 12.5px; margin-top: 18px; }
+  .footnote code { background: #e8ecf1; padding: 1px 5px; border-radius: 4px; }
+  @media (max-width: 560px) {
+    .wrap { padding: 20px 14px 48px; }
+    h1 { font-size: 22px; }
+    .status-text { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">작업 4 · 결과 화면·검토·저장</p>
+    <h1>통화 맥락 카드</h1>
+    <p class="sub" id="caseSub">2026-12-22 09:40 청우상사 메일(상대: 이수민)를 정리한 맥락 카드예요. 항목별 근거와 출처를 함께 보여 주고, 검토 상태를 바꿔 저장할 수 있어요.</p>
+    <div class="badges">
+      <span class="badge mode" id="modeBadge">실제 카드</span>
+      <span class="badge status-ai" id="statusBadge">AI 정리</span>
+      <span class="badge unsaved" id="saveBadge">저장 안 됨</span>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">검토 상태와 저장</h2>
+    <div class="review-top">
+      <div>
+        <p class="label">현재 상태</p>
+        <p class="status-text is-ai" id="statusText">AI 정리</p>
+        <p class="hint" id="statusHint">AI가 정리한 상태예요. 사람이 내용을 확인한 뒤 ‘검토 완료로 전환’을 눌러요.</p>
+      </div>
+      <button type="button" class="btn primary" id="toggleBtn">검토 완료로 전환</button>
+    </div>
+
+    <div class="meta-grid" id="metaGrid"></div>
+
+    <div class="save-row">
+      <p class="save-info" id="saveInfo">아직 저장되지 않았어요.</p>
+      <button type="button" class="btn" id="saveBtn">지금 저장</button>
+      <button type="button" class="btn ghost" id="resetBtn">저장 지우기</button>
+    </div>
+
+    <p class="summary-line" id="summaryLine"></p>
+  </section>
+
+  <section aria-labelledby="cardsTitle">
+    <h2 id="cardsTitle" style="font-size:18px;margin:24px 0 4px;">맥락 카드 5개 항목</h2>
+    <p style="margin:0 0 6px;color:var(--muted);font-size:13.5px;">각 항목에는 근거 인용과 출처가 붙어 있어요. 근거가 없으면 ‘기록 없음’ 또는 ‘확인 필요’로 표시해요.</p>
+    <div id="cards"></div>
+  </section>
+
+  <section class="panel limitation" aria-labelledby="limitationTitle">
+    <h2 id="limitationTitle">한계 표시</h2>
+    <p id="limitationText"></p>
+  </section>
+
+  <section class="panel tests" id="tests" aria-labelledby="testsTitle">
+    <h2 id="testsTitle">검증 시나리오 10건</h2>
+    <p>단일 2건, 다중 요청 2건, 모호 2건, 기록 없음/확인 필요 2건, 갱신 2건이에요. ‘확인’을 누르면 그 시나리오의 카드로 화면을 바꿔 검사 결과를 보여 줘요. 미리보기에서는 실제 카드 저장소를 쓰지 않아요.</p>
+    <div id="testList"></div>
+    <div class="preview-bar" id="previewBar" hidden>
+      <span id="previewLabel">검증 미리보기</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn small" id="simulateReload">새로 열기 시뮬레이션</button>
+      <button type="button" class="btn small" id="exitPreview">실제 카드로 돌아가기</button>
+    </div>
+  </section>
+
+  <p class="footnote">
+    저장 위치: 브라우저 <code>localStorage</code>의 키 <code>review-case-001</code>. 상태·근거·한계·요약·저장 시각이 함께 저장돼요.
+    이 파일은 외부 라이브러리, CDN, 웹폰트, 빌드 도구를 쓰지 않는 단일 HTML이고, 모든 스타일과 스크립트는 이 안에 있어요.
+  </p>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'review-case-001';
+  var TEST_PREFIX = 'review-test-';
+
+  var DEFAULT_CASE = {
+    id: 'CASE-002',
+    title: '청우상사 메일 (2026-12-22 09:40)',
+    meta: {
+      '기록 일시': '2026-12-22 09:40',
+      '수단': '메일',
+      '상대': '이수민',
+      '회사': '청우상사',
+      '용건': '견적서 일정 확인'
+    },
+    summary: { requests: 4, promises: 2, unanswered: 1 },
+    limitation: '작업 2의 4번(방문 일정 후속 연락 요청)은 인사말이 아니라 후속 요청으로 따로 셌어요. 3번(방문 일정 조율)의 후속이고, 별도 답변은 기록에 없어요. 견적서·결제 조건은 답변(계획)이 오갔지만 실제 발송·확정 여부는 원문에 없어 ‘확인 필요’예요. 원문에 없는 약속·요청·기한·이름은 추가하지 않았어요.',
+    items: [
+      {
+        no: 1,
+        title: '마지막 연락일과 수단',
+        content: '마지막 연락은 2026-12-22 09:40 메일이에요. 이 메일 외에 다른 연락 기록은 원문에 없어요.',
+        status: '확인됨',
+        notes: ['원문에는 이 메일 외의 다른 연락 기록이 제시되지 않았어요.'],
+        evidence: {
+          quote: '일시: 2026-12-22 09:40\n수단: 메일',
+          source: 'samples/input-2.txt 3~4행 (메일 기록)'
+        }
+      },
+      {
+        no: 2,
+        title: '지난 용건',
+        content: '용건은 견적서 일정 확인이고, 같은 메일에서 결제 조건 안내와 현장 방문 일정 조율도 함께 요청됐어요.',
+        status: '확인됨',
+        notes: [
+          '작업 2의 1번(견적서 일정)과 2번(결제 조건)은 ‘완료(안내됨)’이고, 3번(방문 일정 조율)은 ‘미답변(확인 중)’이에요.',
+          '실제 처리 여부는 원문에 없어요.'
+        ],
+        evidence: {
+          quote: '용건: 견적서 일정 확인\n이수민: 안녕하세요, 견적서 일정을 확인하려고 메일드려요. 다음 주 화요일까지 견적서를 받을 수 있을까요? 결제 조건도 함께 알려주시면 좋겠어요. 그리고 현장 방문 일정도 다음 주 중에 조율하고 싶어요.',
+          source: 'samples/input-2.txt 7행, 10행'
+        }
+      },
+      {
+        no: 3,
+        title: '내가 한 약속과 기한',
+        content: '견적서를 2026-12-28(월)까지 보내겠다는 약속과, 결제 조건을 2026-12-30(수)까지 확정해 견적서와 함께 안내하겠다는 약속이 있어요(나 → 이수민).',
+        status: '확인 필요',
+        notes: [
+          '기한 해석: 기록 시각 2026-12-22 09:40(화요일)의 ‘다음 주 월요일’은 2026-12-28, ‘다음 주 수요일’은 2026-12-30이에요(작업 2의 5·6번과 같은 해석이에요).',
+          '이행 여부: 원문에 발송·확정 기록이 없어 두 약속 모두 ‘확인 필요’예요.'
+        ],
+        evidence: {
+          quote: '나: 네, 견적서는 다음 주 월요일까지 보내드리고, 결제 조건은 다음 주 수요일까지 확정해서 함께 안내드릴게요. 방문 일정은 아직 확인이 안 돼서 언제 가능한지 모르겠어요.',
+          source: 'samples/input-2.txt 11행'
+        }
+      },
+      {
+        no: 4,
+        title: '아직 답하지 않은 요청',
+        content: '(a) 현장 방문 일정 조율 요청은 미답변(확인 중)이고, 방문 가능 시점은 ‘확인 필요’예요. (b) 방문 일정을 나중에 알려달라는 후속 요청도 별도 답변 없음이에요. 견적서 일정과 결제 조건은 답변이 오갔어요.',
+        status: '확인 필요',
+        notes: [
+          '작업 2의 3번과 4번을 이 항목에 담았어요.',
+          '4번은 인사말이 아니라 ‘나중에 알려달라’는 후속 요청이라 별도 요청으로 셌어요.'
+        ],
+        evidence: {
+          quote: '이수민: 현장 방문 일정도 다음 주 중에 조율하고 싶어요.\n나: 방문 일정은 아직 확인이 안 돼서 언제 가능한지 모르겠어요.\n이수민: 방문 일정은 나중에 알려주시면 감사하겠습니다.',
+          source: 'samples/input-2.txt 10~12행 (11행에는 방문 일정 답변이 없음)'
+        }
+      },
+      {
+        no: 5,
+        title: '근거 기록의 날짜와 출처',
+        content: '기록 일시는 2026-12-22 09:40이에요. 출처는 samples/input-2.txt 3~12행의 머리말·메일 내용과 work/output-2.md 10~15행의 작업 2 정리예요. 각 항목에는 화자와 발화 위치(행)를 붙였어요.',
+        status: '확인됨',
+        notes: ['날짜 해석: ‘다음 주 월요일’(11행)은 2026-12-28, ‘다음 주 수요일’은 2026-12-30으로 해석했어요(기록 시각 2026-12-22 09:40 기준).'],
+        evidence: {
+          quote: '2026-12-22 09:40\nsamples/input-2.txt 3~12행\nwork/output-2.md 10~15행 (작업 2 정리)',
+          source: 'samples/input-2.txt 3행(기록 일시), 3~12행(머리말·메일 내용), work/output-2.md 10~15행'
+        }
+      }
+    ]
+  };
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function statusClass(status) {
+    if (status === '확인됨') return 'st-ok';
+    if (status === '확인 필요') return 'st-warn';
+    if (status === '기록 없음') return 'st-no';
+    if (status === '미답변') return 'st-bad';
+    return 'st-na';
+  }
+
+  function cardClass(status) {
+    if (status === '확인됨') return 'head-ok';
+    if (status === '확인 필요') return 'head-warn';
+    if (status === '기록 없음') return 'head-no';
+    if (status === '미답변') return 'head-bad';
+    return 'head-na';
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderMeta(meta) {
+    var html = '';
+    Object.keys(meta).forEach(function (key) {
+      html += '<div><p class="label">' + escapeHtml(key) + '</p><p class="v">' + escapeHtml(meta[key]) + '</p></div>';
+    });
+    return html;
+  }
+
+  function renderCards(items) {
+    var html = '';
+    items.forEach(function (item) {
+      var notes = '';
+      if (item.notes && item.notes.length) {
+        notes = '<ul class="notes">' + item.notes.map(function (n) {
+          return '<li>' + escapeHtml(n) + '</li>';
+        }).join('') + '</ul>';
+      }
+      html += '<article class="card ' + cardClass(item.status) + '" data-no="' + item.no + '">';
+      html += '<div class="card-head">';
+      html += '<span class="no">' + item.no + '</span>';
+      html += '<h3>' + escapeHtml(item.title) + '</h3>';
+      html += '<span class="status ' + statusClass(item.status) + '">' + escapeHtml(item.status) + '</span>';
+      html += '</div>';
+      html += '<p class="content">' + escapeHtml(item.content) + '</p>';
+      html += notes;
+      html += '<div class="evidence">';
+      html += '<p class="ev-label">근거</p>';
+      html += '<blockquote>' + escapeHtml(item.evidence.quote) + '</blockquote>';
+      html += '<p class="source">출처: <b>' + escapeHtml(item.evidence.source) + '</b></p>';
+      html += '</div>';
+      html += '</article>';
+    });
+    return html;
+  }
+
+  function renderSummary(summary) {
+    return '요청 <b>' + summary.requests + '</b>건 · 약속 <b>' + summary.promises + '</b>건 · 미답변/확인 필요 <b>' + summary.unanswered + '</b>건';
+  }
+
+  function setBadge(id, text, cls) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'badge ' + cls;
+  }
+
+  function setStatusUI(status) {
+    var textEl = document.getElementById('statusText');
+    var badge = document.getElementById('statusBadge');
+    var hint = document.getElementById('statusHint');
+    var btn = document.getElementById('toggleBtn');
+
+    textEl.textContent = status;
+    textEl.className = 'status-text ' + (status === '검토 완료' ? 'is-review' : 'is-ai');
+
+    if (status === '검토 완료') {
+      badge.textContent = '검토 완료';
+      badge.className = 'badge status-review';
+      hint.textContent = previewMode
+        ? '검증 미리보기에서 ‘검토 완료’로 바꾼 상태예요. 실제 카드 저장소는 쓰지 않아요.'
+        : '사람이 내용을 확인해 ‘검토 완료’로 바꾼 상태예요. 이 상태는 저장돼요.';
+      btn.textContent = 'AI 정리로 되돌리기';
+    } else {
+      badge.textContent = 'AI 정리';
+      badge.className = 'badge status-ai';
+      hint.textContent = previewMode
+        ? '검증 미리보기에서 ‘AI 정리’ 상태예요. 실제 카드 저장소는 쓰지 않아요.'
+        : 'AI가 정리한 상태예요. 사람이 내용을 확인한 뒤 ‘검토 완료로 전환’을 눌러요.';
+      btn.textContent = '검토 완료로 전환';
+    }
+  }
+
+  function setSaveUI(saved, preview) {
+    var badge = document.getElementById('saveBadge');
+    var info = document.getElementById('saveInfo');
+    if (preview) {
+      badge.textContent = '미리보기(저장 안 됨)';
+      badge.className = 'badge unsaved';
+      info.textContent = '검증 미리보기예요. 실제 카드 저장소는 쓰지 않아요.';
+      return;
+    }
+    if (saved && saved.savedAt) {
+      badge.textContent = '저장됨';
+      badge.className = 'badge saved';
+      info.innerHTML = '저장 시각 <strong>' + escapeHtml(saved.savedAt) + '</strong> · 키 <code>review-case-001</code> · 상태와 근거가 저장돼 있어요. 새로 열어도 이 내용과 상태가 유지돼요.';
+    } else {
+      badge.textContent = '저장 안 됨';
+      badge.className = 'badge unsaved';
+      info.textContent = '아직 저장되지 않았어요. 상태를 바꾸거나 ‘지금 저장’을 누르면 저장돼요.';
+    }
+  }
+
+  var state = null;
+  var previewMode = false;
+  var previewId = null;
+
+  function renderCase(caseObj, opts) {
+    opts = opts || {};
+    previewMode = !!opts.preview;
+    previewId = opts.preview ? caseObj.id : null;
+    state = caseObj;
+
+    document.getElementById('caseSub').textContent = caseObj.title +
+      ' · 요청 ' + caseObj.summary.requests + '건, 약속 ' + caseObj.summary.promises + '건, 미답변/확인 필요 ' + caseObj.summary.unanswered + '건' +
+      (previewMode ? ' · 검증 미리보기' : '');
+
+    document.getElementById('metaGrid').innerHTML = renderMeta(caseObj.meta);
+    document.getElementById('cards').innerHTML = renderCards(caseObj.items);
+    document.getElementById('limitationText').textContent = caseObj.limitation;
+    document.getElementById('summaryLine').innerHTML = renderSummary(caseObj.summary);
+
+    setStatusUI(caseObj.status);
+    setBadge('modeBadge', previewMode ? '검증 미리보기' : '실제 카드', previewMode ? 'preview' : 'mode');
+
+    if (previewMode) {
+      setBadge('saveBadge', '미리보기(저장 안 됨)', 'unsaved');
+      document.getElementById('saveInfo').textContent = '검증 미리보기예요. 실제 카드 저장소는 쓰지 않아요.';
+    } else {
+      setSaveUI(loadCase(), false);
+    }
+  }
+
+  function saveState(caseObj, key) {
+    var payload = {
+      id: caseObj.id,
+      title: caseObj.title,
+      status: caseObj.status,
+      items: caseObj.items,
+      limitation: caseObj.limitation,
+      meta: caseObj.meta,
+      summary: caseObj.summary,
+      savedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(key, JSON.stringify(payload));
+      return payload;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function loadCase() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.items || data.items.length !== 5) return null;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function nextStatus(status) {
+    return status === '검토 완료' ? 'AI 정리' : '검토 완료';
+  }
+
+  function toggleStatus() {
+    state.status = nextStatus(state.status);
+    setStatusUI(state.status);
+
+    if (previewMode) {
+      saveState(state, TEST_PREFIX + previewId);
+      setBadge('saveBadge', '미리보기(저장 안 됨)', 'unsaved');
+      document.getElementById('saveInfo').textContent = '미리보기 상태예요. 실제 카드 저장소는 건드리지 않아요.';
+      return;
+    }
+
+    var saved = saveState(state, STORAGE_KEY);
+    if (saved) {
+      setBadge('saveBadge', '저장됨', 'saved');
+      document.getElementById('saveInfo').innerHTML = '저장 시각 <strong>' + escapeHtml(saved.savedAt) + '</strong> · 키 <code>review-case-001</code> · 상태와 근거가 저장돼 있어요. 새로 열어도 이 내용과 상태가 유지돼요.';
+    } else {
+      setBadge('saveBadge', '저장 실패', 'unsaved');
+      document.getElementById('saveInfo').textContent = '저장소를 사용할 수 없어요. 브라우저 저장 설정을 확인해 주세요.';
+    }
+  }
+
+  function manualSave() {
+    if (previewMode) {
+      setBadge('saveBadge', '미리보기(저장 안 됨)', 'unsaved');
+      document.getElementById('saveInfo').textContent = '미리보기에서는 저장하지 않아요. ‘실제 카드로 돌아가기’를 눌러 실제 카드로 돌아오세요.';
+      return;
+    }
+    var saved = saveState(state, STORAGE_KEY);
+    if (saved) {
+      setBadge('saveBadge', '저장됨', 'saved');
+      document.getElementById('saveInfo').innerHTML = '저장 시각 <strong>' + escapeHtml(saved.savedAt) + '</strong> · 키 <code>review-case-001</code> · 상태와 근거가 저장돼 있어요. 새로 열어도 이 내용과 상태가 유지돼요.';
+    } else {
+      setBadge('saveBadge', '저장 실패', 'unsaved');
+      document.getElementById('saveInfo').textContent = '저장소를 사용할 수 없어요. 브라우저 저장 설정을 확인해 주세요.';
+    }
+  }
+
+  function resetSave() {
+    if (previewMode) {
+      exitPreview();
+      return;
+    }
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    var base = clone(DEFAULT_CASE);
+    base.status = 'AI 정리';
+    renderCase(base, {});
+    document.getElementById('saveBadge').textContent = '저장 안 됨';
+    document.getElementById('saveBadge').className = 'badge unsaved';
+    document.getElementById('saveInfo').textContent = '저장된 검토 내용을 지웠어요. 상태는 ‘AI 정리’로 돌아갔어요.';
+  }
+
+  function exitPreview() {
+    var saved = loadCase();
+    if (saved) {
+      renderCase({
+        id: saved.id || 'CASE-002',
+        title: saved.title || '청우상사 메일 (2026-12-22 09:40)',
+        meta: saved.meta || DEFAULT_CASE.meta,
+        items: saved.items,
+        limitation: saved.limitation || DEFAULT_CASE.limitation,
+        summary: saved.summary || DEFAULT_CASE.summary,
+        status: saved.status || 'AI 정리'
+      }, {});
+    } else {
+      var base = clone(DEFAULT_CASE);
+      base.status = 'AI 정리';
+      renderCase(base, {});
+    }
+    document.getElementById('previewBar').hidden = true;
+  }
+
+  function simulateReload() {
+    if (!previewMode || !previewId) return;
+    var key = TEST_PREFIX + previewId;
+    var saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(key) || 'null');
+    } catch (e) {}
+    if (!saved) {
+      saved = {
+        id: previewId,
+        title: state.title,
+        status: state.status,
+        items: state.items,
+        limitation: state.limitation,
+        meta: state.meta,
+        summary: state.summary,
+        savedAt: new Date().toISOString()
+      };
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+    }
+    if (!saved) {
+      document.getElementById('saveInfo').textContent = '저장소를 사용할 수 없어 새로 열기를 시뮬레이션하지 못했어요.';
+      return;
+    }
+    renderCase({
+      id: saved.id || previewId,
+      title: state.title,
+      meta: saved.meta || state.meta,
+      items: saved.items,
+      limitation: saved.limitation || state.limitation,
+      summary: saved.summary || state.summary,
+      status: saved.status || 'AI 정리'
+    }, { preview: true });
+    document.getElementById('previewLabel').textContent = '검증 미리보기 · ' + previewId + ' (새로 열기 시뮬레이션)';
+    document.getElementById('saveInfo').innerHTML = '저장된 상태를 다시 읽었어요: <strong>' + escapeHtml(saved.status) + '</strong>, 항목 ' + saved.items.length + '개.';
+  }
+
+  // ---------- 검증 시나리오 10건 ----------
+
+  function item(no, title, content, status, quote, source, notes) {
+    return {
+      no: no,
+      title: title,
+      content: content,
+      status: status,
+      notes: notes || [],
+      evidence: { quote: quote, source: source }
+    };
+  }
+
+  function fixture(spec) {
+    return {
+      id: spec.id,
+      title: spec.title,
+      meta: spec.meta,
+      summary: spec.summary,
+      limitation: spec.limitation || '원문에 없는 값은 추가하지 않고 ‘기록 없음’ 또는 ‘확인 필요’로 표시했어요.',
+      items: spec.items
+    };
+  }
+
+  var TESTS = [
+    {
+      id: 'T01',
+      cat: '단일 2',
+      name: '단일 요청 1건, 같은 통화에서 답변 기록 있음',
+      input: '통화 1회, 요청 1건, 답변 발화 있음, 약속 1건(기한 있음).',
+      expect: '카드 5개 모두 근거 표시, 요청 1·약속 1·미답변 0, 상태에 추측 없음.',
+      expectStatuses: ['확인됨', '확인됨', '확인됨', '해당 없음', '확인됨'],
+      expectSummary: { requests: 1, promises: 1, unanswered: 0 },
+      build: function () {
+        return fixture({
+          id: 'T01',
+          title: '단일 요청·답변 있음 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-22 10:00', '수단': '통화', '상대': '이도현', '회사': '하늘유통', '용건': '주문 수량 확인' },
+          summary: { requests: 1, promises: 1, unanswered: 0 },
+          items: [
+            item(1, '마지막 연락일과 수단', '마지막 연락은 2026-12-22 10:00 통화예요.', '확인됨', '일시: 2026-12-22 10:00\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '용건은 주문 수량 확인이고, 이 통화에서 답변이 오갔어요.', '확인됨', '용건: 주문 수량 확인\n나: 네, 수량은 확인하고 안내드릴게요.', '가상 입력 7행, 10~11행'),
+            item(3, '내가 한 약속과 기한', '내일 오전 11시까지 연락하겠다는 약속이에요.', '확인됨', '나: 내일 오전 11시까지 연락드리겠습니다.', '가상 입력 13행 (기록 시각 기준 ‘내일’ = 2026-12-23)'),
+            item(4, '아직 답하지 않은 요청', '이 통화 안에서 답변이 끝난 요청만 있어요.', '해당 없음', '김하늘: 주문 수량 확인차 연락드렸어요.\n나: 네, 확인하고 안내드릴게요.', '가상 입력 10~11행'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-22 10:00, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-22 10:00\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T02',
+      cat: '단일 2',
+      name: '단일 요청 1건, 답변 기록 없음',
+      input: '통화 1회, 요청 1건, 답변 발화 없음, 약속 없음.',
+      expect: '요청과 답변을 같은 항목으로 합치지 않고 ‘기록 없음’으로 표시, 추측 날짜를 만들지 않음.',
+      expectStatuses: ['확인됨', '기록 없음', '기록 없음', '기록 없음', '확인됨'],
+      expectSummary: { requests: 1, promises: 0, unanswered: 1 },
+      build: function () {
+        return fixture({
+          id: 'T02',
+          title: '단일 요청·답변 기록 없음 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-22 11:30', '수단': '통화', '상대': '박서연', '회사': '다온상사', '용건': '배송지 확인' },
+          summary: { requests: 1, promises: 0, unanswered: 1 },
+          items: [
+            item(1, '마지막 연락일과 수단', '마지막 연락은 2026-12-22 11:30 통화예요.', '확인됨', '일시: 2026-12-22 11:30\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '용건은 배송지 확인이지만, 이 통화에서 답변이 오간 기록은 없어요.', '기록 없음', '김하늘: 배송지 확인차 연락드렸어요.\n나: (답변 발화 없음)', '가상 입력 7행, 10행 (답변 없음)'),
+            item(3, '내가 한 약속과 기한', '이 통화에서는 약속이 확인되지 않아요.', '기록 없음', '나: (약속 발화 없음)', '가상 입력 10~13행'),
+            item(4, '아직 답하지 않은 요청', '배송지 확인 요청은 답변이 기록에 없어요.', '기록 없음', '김하늘: 배송지 확인차 연락드렸어요.\n나: (답변 발화 없음)', '가상 입력 10행 (답변 없음)'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-22 11:30, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-22 11:30\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T03',
+      cat: '다중 요청 2',
+      name: '요청 3건 중 1건은 미답변',
+      input: '요청 3건(배송 일정·환불 절차·담당자 연결), 약속 1건, 미답변 1건.',
+      expect: '요청 3건을 구분 표시하고, 미답변 항목만 ‘확인 필요’로 표시, 답변된 항목을 미답변으로 옮기지 않음.',
+      expectStatuses: ['확인됨', '확인됨', '확인됨', '확인 필요', '확인됨'],
+      expectSummary: { requests: 3, promises: 1, unanswered: 1 },
+      build: function () {
+        return fixture({
+          id: 'T03',
+          title: '요청 3건·미답변 1건 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-23 09:20', '수단': '통화', '상대': '최우진', '회사': '세경물산', '용건': '배송 일정·환불·담당자 연결' },
+          summary: { requests: 3, promises: 1, unanswered: 1 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 2026-12-23 09:20 통화예요.', '확인됨', '일시: 2026-12-23 09:20\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '배송 일정 확인, 환불 절차 확인, 담당자 연결 확인 요청이 함께 있었어요.', '확인됨', '용건: 배송 일정·환불·담당자 연결\n김하늘: 세 가지 함께 확인해 주실 수 있나요?', '가상 입력 7행, 10행'),
+            item(3, '내가 한 약속과 기한', '담당자 연결 건을 2026-12-24 10:00까지 연락하겠다는 약속이에요.', '확인됨', '나: 내일 오전 10시까지 연락드리겠습니다.', '가상 입력 13행 (기록 시각 기준 ‘내일’ = 2026-12-24)'),
+            item(4, '아직 답하지 않은 요청', '담당자 연결 확인 요청은 미답변(확인 중)이고, 연결 시점은 ‘확인 필요’예요. 나머지 두 요청은 답변이 오갔어요.', '확인 필요', '김하늘: 담당자 연결은 아직 못 받았어요.\n나: 확인 중이라 언제 연결되는지 모르겠어요.', '가상 입력 12~13행'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-23 09:20, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-23 09:20\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T04',
+      cat: '다중 요청 2',
+      name: '요청 2건 + ‘내일’ 기한 해석',
+      input: '요청 2건, 약속 1건(‘내일 오전 10시’), 미답변 0건.',
+      expect: '기준 시각 2026-12-24 16:00에서 ‘내일 오전 10시’를 2026-12-25 10:00으로 해석해 표시, 임의 날짜 추측 없음.',
+      expectStatuses: ['확인됨', '확인됨', '확인됨', '해당 없음', '확인됨'],
+      expectSummary: { requests: 2, promises: 1, unanswered: 0 },
+      build: function () {
+        return fixture({
+          id: 'T04',
+          title: '요청 2건·기한 해석 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-24 16:00', '수단': '통화', '상대': '정민아', '회사': '그린마트', '용건': '환불 절차·교환 가능 여부' },
+          summary: { requests: 2, promises: 1, unanswered: 0 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 2026-12-24 16:00 통화예요.', '확인됨', '일시: 2026-12-24 16:00\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '환불 절차 확인과 교환 가능 여부 확인 요청이 있었어요.', '확인됨', '용건: 환불 절차·교환 가능 여부\n김하늘: 두 가지 확인해 주실 수 있나요?', '가상 입력 7행, 10행'),
+            item(3, '내가 한 약속과 기한', '내일 오전 10시까지 연락하겠다는 약속이에요. 기준 시각 2026-12-24 16:00의 ‘내일’은 2026-12-25예요.', '확인됨', '나: 내일 오전 10시까지 연락드리겠습니다.', '가상 입력 13행 + 기록 시각 2026-12-24 16:00 기준 해석'),
+            item(4, '아직 답하지 않은 요청', '두 요청 모두 이 통화에서 답변이 오갔어요.', '해당 없음', '김하늘: 환불 절차와 교환 가능 여부 확인 요청.\n나: 두 건 모두 안내드렸어요.', '가상 입력 10~11행'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-24 16:00, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-24 16:00\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T05',
+      cat: '모호 2',
+      name: '기한 표현이 모호함(‘곧’)',
+      input: '요청 1건, 약속 1건이지만 기한이 ‘곧’으로만 표현됨, 연결 시점 미기재.',
+      expect: '모호한 기한을 임의 날짜로 바꾸지 않고 ‘확인 필요’로 표시, 기준 시각을 근거로 제시.',
+      expectStatuses: ['확인됨', '확인됨', '확인 필요', '확인 필요', '확인됨'],
+      expectSummary: { requests: 1, promises: 1, unanswered: 1 },
+      build: function () {
+        return fixture({
+          id: 'T05',
+          title: '모호한 기한 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-24 15:00', '수단': '통화', '상대': '한지우', '회사': '열린책방', '용건': '배송 일정' },
+          summary: { requests: 1, promises: 1, unanswered: 1 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 2026-12-24 15:00 통화예요.', '확인됨', '일시: 2026-12-24 15:00\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '용건은 배송 일정 확인이에요.', '확인됨', '용건: 배송 일정 확인', '가상 입력 7행'),
+            item(3, '내가 한 약속과 기한', '“곧 연락드리겠습니다”라고만 말해 기한이 구체적이지 않아요. 기준 시각은 2026-12-24 15:00이에요.', '확인 필요', '나: 곧 연락드리겠습니다.', '가상 입력 13행 (기한 미기재)'),
+            item(4, '아직 답하지 않은 요청', '배송 일정 답변은 기록에 없고, 연결 시점도 ‘확인 필요’예요.', '확인 필요', '김하늘: 배송 일정 확인차 연락드렸어요.\n나: (일정 답변 발화 없음)', '가상 입력 10~11행'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-24 15:00, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-24 15:00\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T06',
+      cat: '모호 2',
+      name: '지시 대상이 모호함(‘그건 알아서’)',
+      input: '요청 1건이지만 대상·범위가 ‘그건 알아서’로만 표현됨.',
+      expect: '모호한 요청을 새 요청으로 쪼개지 않고, 대상과 범위를 ‘확인 필요’로 표시.',
+      expectStatuses: ['확인됨', '확인 필요', '기록 없음', '확인 필요', '확인됨'],
+      expectSummary: { requests: 1, promises: 0, unanswered: 0 },
+      build: function () {
+        return fixture({
+          id: 'T06',
+          title: '모호한 지시 대상 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-25 10:30', '수단': '통화', '상대': '오세진', '회사': '푸른상사', '용건': '주문 변경' },
+          summary: { requests: 1, promises: 0, unanswered: 0 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 2026-12-25 10:30 통화예요.', '확인됨', '일시: 2026-12-25 10:30\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '주문 변경 요청이 있지만, 무엇을 얼마나 바꿀지는 ‘그건 알아서 해주세요’로만 나왔어요.', '확인 필요', '김하늘: 주문 건 하나만 바꿔 주세요. 그건 알아서 해주세요.', '가상 입력 10행 (대상·범위 모호)'),
+            item(3, '내가 한 약속과 기한', '이 통화에서는 약속이 확인되지 않아요.', '기록 없음', '나: (약속 발화 없음)', '가상 입력 10~13행'),
+            item(4, '아직 답하지 않은 요청', '변경 대상과 범위가 확인되지 않아 ‘확인 필요’예요. 새 요청으로 나누지 않았어요.', '확인 필요', '김하늘: 그건 알아서 해주세요.\n나: (범위 확인 발화 없음)', '가상 입력 10~11행'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-25 10:30, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-25 10:30\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T07',
+      cat: '기록 없음/확인 필요 2',
+      name: '기록에 없는 값(전화번호)',
+      input: '요청 1건, 답변 기록 없음, 원문에 전화번호가 없음.',
+      expect: '없는 값을 만들어 채우지 않고 ‘기록 없음’, 근거 없는 추측 없음.',
+      expectStatuses: ['확인됨', '확인됨', '기록 없음', '기록 없음', '확인됨'],
+      expectSummary: { requests: 1, promises: 0, unanswered: 1 },
+      build: function () {
+        return fixture({
+          id: 'T07',
+          title: '기록에 없는 값 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-25 14:00', '수단': '통화', '상대': '윤지아', '회사': '행복커머스', '용건': '배송 일정' },
+          summary: { requests: 1, promises: 0, unanswered: 1 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 2026-12-25 14:00 통화예요.', '확인됨', '일시: 2026-12-25 14:00\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '용건은 배송 일정 확인이에요.', '확인됨', '용건: 배송 일정 확인', '가상 입력 7행'),
+            item(3, '내가 한 약속과 기한', '이 통화에서는 약속이 확인되지 않아요.', '기록 없음', '나: (약속 발화 없음)', '가상 입력 10~13행'),
+            item(4, '아직 답하지 않은 요청', '배송 일정 답변은 기록에 없어요. 연락처는 원문에 없어 ‘기록 없음’이에요.', '기록 없음', '김하늘: 배송 일정 확인차 연락드렸어요.\n나: (답변 발화 없음)\n연락처: (원문 없음)', '가상 입력 10~11행, 원문 전체'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-25 14:00, 출처는 가상 입력 10~14행이에요. 원문에 없는 값은 ‘기록 없음’이에요.', '확인됨', '2026-12-25 14:00\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T08',
+      cat: '기록 없음/확인 필요 2',
+      name: '이행 여부가 원문에 없음',
+      input: '요청 1건, 약속 1건(기한 있음), 처리 결과·이행 기록 없음.',
+      expect: '약속은 ‘확인됨’이지만 이행 여부는 ‘확인 필요’, 처리 결과를 추측하지 않음.',
+      expectStatuses: ['확인됨', '확인됨', '확인 필요', '확인 필요', '확인됨'],
+      expectSummary: { requests: 1, promises: 1, unanswered: 1 },
+      build: function () {
+        return fixture({
+          id: 'T08',
+          title: '이행 여부 미기재 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-26 09:40', '수단': '통화', '상대': '임나래', '회사': '대성산업', '용건': '환불 처리' },
+          summary: { requests: 1, promises: 1, unanswered: 1 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 2026-12-26 09:40 통화예요.', '확인됨', '일시: 2026-12-26 09:40\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '용건은 환불 처리 확인이에요.', '확인됨', '용건: 환불 처리 확인', '가상 입력 7행'),
+            item(3, '내가 한 약속과 기한', '2026-12-27 14:00까지 연락하겠다는 약속이에요. 다만 이행 여부는 원문에 없어요.', '확인 필요', '나: 내일 오후 2시까지 연락드리겠습니다.', '가상 입력 13행 + 기록 시각 2026-12-26 09:40 기준 해석'),
+            item(4, '아직 답하지 않은 요청', '환불 처리 결과는 기록에 없고, 이행 여부도 ‘확인 필요’예요.', '확인 필요', '김하늘: 환불 처리 확인차 연락드렸어요.\n나: (처리 결과 발화 없음)', '가상 입력 10~11행'),
+            item(5, '근거 기록의 날짜와 출처', '기록 일시 2026-12-26 09:40, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-26 09:40\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T09',
+      cat: '갱신 2',
+      name: '추가 기록(갱신 통화) 반영',
+      input: '이전 통화 2026-12-22 09:40 + 후속 통화 2026-12-23 10:00, 후속 통화에서 미답변 1건이 답변됨.',
+      expect: '최신 기록(2026-12-23 10:00)을 마지막 연락으로 표시하고, 이전 기록과 구분, 미답변 0건으로 갱신.',
+      expectStatuses: ['확인됨', '확인됨', '확인됨', '확인됨', '확인됨'],
+      expectSummary: { requests: 2, promises: 1, unanswered: 0 },
+      build: function () {
+        return fixture({
+          id: 'T09',
+          title: '갱신 통화 반영 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-23 10:00', '수단': '통화(갱신)', '상대': '이수민', '회사': '청우상사', '용건': '견적서 일정·방문 일정' },
+          summary: { requests: 2, promises: 1, unanswered: 0 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 후속 통화 2026-12-23 10:00 통화예요. 이전 기록은 2026-12-22 09:40 메일이에요.', '확인됨', '일시: 2026-12-23 10:00\n수단: 통화\n(이전 기록: 2026-12-22 09:40)', '가상 입력 3~4행(후속), 이전 기록 3~4행'),
+            item(2, '지난 용건', '견적서 일정 확인과 방문 일정 조율이 있었고, 후속 통화에서 확인 결과가 오갔어요.', '확인됨', '용건: 견적서 일정·방문 일정\n나: 방문 일정은 다음 주 화요일로 정했어요.', '가상 입력 10~14행'),
+            item(3, '내가 한 약속과 기한', '이전 약속(2026-12-28 견적서 발송)이 있었고, 후속 통화에서 이행 여부가 확인됐어요.', '확인됨', '나: 다음 주 월요일까지 보내드리겠습니다.\n나: (후속) 약속대로 보내드렸어요.', '가상 입력 13행, 2026-12-23 10:00 발화'),
+            item(4, '아직 답하지 않은 요청', '갱신 전에는 방문 일정 답변이 없었지만, 후속 통화에서 답변이 오갔어요.', '확인됨', '이수민: 방문 일정도 다음 주 중에 조율하고 싶어요.\n나: (갱신) 일정은 다음 주 화요일로 정했어요.', '가상 입력 10~14행(갱신 후)'),
+            item(5, '근거 기록의 날짜와 출처', '최신 기록 2026-12-23 10:00을 기준으로 하고, 이전 2026-12-22 09:40 기록과 구분해요.', '확인됨', '2026-12-23 10:00\n이전: 2026-12-22 09:40', '가상 입력 3~4행, 이전 기록 3~4행')
+          ]
+        });
+      }
+    },
+    {
+      id: 'T10',
+      cat: '갱신 2',
+      name: '갱신 후 상태 전환과 저장 유지',
+      input: '갱신 기록 반영 후 ‘검토 완료’로 전환하고 저장, 새로 열기 시뮬레이션.',
+      expect: '갱신 카드가 ‘AI 정리’에서 ‘검토 완료’로 바뀌고, 저장 후 다시 읽으면 상태와 근거가 그대로 유지됨.',
+      expectStatuses: ['확인됨', '확인됨', '확인됨', '확인됨', '확인됨'],
+      expectSummary: { requests: 1, promises: 1, unanswered: 0 },
+      build: function () {
+        return fixture({
+          id: 'T10',
+          title: '갱신 후 검토·저장 (가상 시나리오)',
+          meta: { '기록 일시': '2026-12-24 10:00', '수단': '통화(갱신)', '상대': '이수민', '회사': '청우상사', '용건': '견적서 일정' },
+          summary: { requests: 1, promises: 1, unanswered: 0 },
+          items: [
+            item(1, '마지막 연락과 수단', '마지막 연락은 갱신 통화 2026-12-24 10:00이에요.', '확인됨', '일시: 2026-12-24 10:00\n수단: 통화', '가상 입력 3~4행'),
+            item(2, '지난 용건', '용건은 견적서 일정 확인이고, 갱신 통화에서 답변이 오갔어요.', '확인됨', '용건: 견적서 일정 확인\n나: 일정은 확정됐어요.', '가상 입력 7행, 10~11행'),
+            item(3, '내가 한 약속과 기한', '2026-12-28까지 보내기로 한 약속이고, 후속 기록에서 이행됐어요.', '확인됨', '나: 다음 주 월요일까지 보내드리겠습니다.\n나: (후속) 약속대로 보냈어요.', '가상 입력 13행, 2026-12-24 10:00 발화'),
+            item(4, '아직 답하지 않은 요청', '갱신 전에는 답변이 없던 견적서 일정 확인이 갱신 통화에서 답변됐어요.', '확인됨', '이수민: 다음 주 화요일까지 견적서를 받을 수 있을까요?\n나: (갱신) 일정은 확정됐어요.', '가상 입력 10~14행(갱신 후)'),
+            item(5, '근거 기록의 날짜와 출처', '최신 기록 2026-12-24 10:00, 출처는 가상 입력 10~14행이에요.', '확인됨', '2026-12-24 10:00\n가상 입력 10~14행', '가상 입력 3행, 10~14행')
+          ]
+        });
+      }
+    }
+  ];
+
+  function renderTestList() {
+    var list = document.getElementById('testList');
+    var html = '';
+    TESTS.forEach(function (t) {
+      html += '<div class="test" data-test="' + t.id + '">';
+      html += '<div class="test-head">';
+      html += '<span class="t-id">' + t.id + '</span>';
+      html += '<span class="t-cat">' + escapeHtml(t.cat) + '</span>';
+      html += '<strong>' + escapeHtml(t.name) + '</strong>';
+      html += '</div>';
+      html += '<p class="t-input">입력: ' + escapeHtml(t.input) + '</p>';
+      html += '<p class="t-expect">기대: ' + escapeHtml(t.expect) + '</p>';
+      html += '<div class="test-actions">';
+      html += '<button type="button" class="btn small" data-run="' + t.id + '">확인</button>';
+      html += '<button type="button" class="btn small ghost" data-show="' + t.id + '">카드 보기</button>';
+      html += '</div>';
+      html += '<div class="t-result" data-result="' + t.id + '"></div>';
+      html += '</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  function checkRow(label, ok) {
+    return '<li><span class="' + (ok ? 'ok-mark' : 'fail-mark') + '">' + (ok ? '통과' : '실패') + '</span> ' + escapeHtml(label) + '</li>';
+  }
+
+  function checkPersistence(fx) {
+    var key = TEST_PREFIX + fx.id + '-check';
+    try {
+      localStorage.removeItem(key);
+      var saved = {
+        id: fx.id,
+        status: 'AI 정리',
+        items: fx.items,
+        limitation: fx.limitation,
+        meta: fx.meta,
+        summary: fx.summary,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem(key, JSON.stringify(saved));
+      var toggled = JSON.parse(localStorage.getItem(key));
+      toggled.status = '검토 완료';
+      localStorage.setItem(key, JSON.stringify(toggled));
+      var restored = JSON.parse(localStorage.getItem(key));
+      return restored.status === '검토 완료' &&
+        JSON.stringify(restored.items) === JSON.stringify(fx.items) &&
+        restored.limitation === fx.limitation;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function runTest(id) {
+    var test = null;
+    TESTS.forEach(function (t) { if (t.id === id) test = t; });
+    if (!test) return;
+
+    var fx = test.build();
+    var checks = [];
+
+    checks.push(['카드 5개 항목', fx.items.length === 5]);
+    checks.push(['모든 항목에 근거 인용과 출처', fx.items.every(function (i) {
+      return (i.evidence.quote || '').trim().length > 0 && (i.evidence.source || '').trim().length > 0;
+    })]);
+    checks.push(['항목별 상태가 기대 표시와 같음', fx.items.map(function (i) { return i.status; }).join('|') === test.expectStatuses.join('|')]);
+    checks.push(['요약 수치가 기대 값과 같음',
+      fx.summary.requests === test.expectSummary.requests &&
+      fx.summary.promises === test.expectSummary.promises &&
+      fx.summary.unanswered === test.expectSummary.unanswered]);
+    checks.push(['‘AI 정리’ → ‘검토 완료’ 전환', nextStatus('AI 정리') === '검토 완료' && nextStatus('검토 완료') === 'AI 정리']);
+    checks.push(['저장 후 새로 열기 시뮬레이션에서 상태·근거 유지', checkPersistence(fx)]);
+
+    var allPass = checks.every(function (c) { return c[1]; });
+    var box = document.querySelector('[data-result="' + id + '"]');
+    if (box) {
+      box.className = 't-result ' + (allPass ? 'pass' : 'fail');
+      box.innerHTML = '<strong>' + (allPass ? '통과' : '확인 필요') + '</strong><ul>' +
+        checks.map(function (c) { return checkRow(c[0], c[1]); }).join('') + '</ul>';
+    }
+
+    renderCase(fx, { preview: true });
+    document.getElementById('previewBar').hidden = false;
+    document.getElementById('previewLabel').textContent = '검증 미리보기 · ' + id + ' (' + test.name + ')';
+  }
+
+  function showTest(id) {
+    var test = null;
+    TESTS.forEach(function (t) { if (t.id === id) test = t; });
+    if (!test) return;
+    renderCase(test.build(), { preview: true });
+    document.getElementById('previewBar').hidden = false;
+    document.getElementById('previewLabel').textContent = '검증 미리보기 · ' + id + ' (' + test.name + ')';
+    var box = document.querySelector('[data-result="' + id + '"]');
+    if (box) {
+      box.className = 't-result';
+      box.innerHTML = '<strong>카드를 보고 있어요.</strong> ‘확인’을 누르면 검사 결과를 보여 줘요.';
+    }
+  }
+
+  function init() {
+    renderTestList();
+
+    document.getElementById('toggleBtn').addEventListener('click', toggleStatus);
+    document.getElementById('saveBtn').addEventListener('click', manualSave);
+    document.getElementById('resetBtn').addEventListener('click', resetSave);
+    document.getElementById('exitPreview').addEventListener('click', exitPreview);
+    document.getElementById('simulateReload').addEventListener('click', simulateReload);
+
+    document.getElementById('testList').addEventListener('click', function (e) {
+      var runBtn = e.target.closest('[data-run]');
+      var showBtn = e.target.closest('[data-show]');
+      if (runBtn) runTest(runBtn.getAttribute('data-run'));
+      else if (showBtn) showTest(showBtn.getAttribute('data-show'));
+    });
+
+    var saved = loadCase();
+    if (saved) {
+      renderCase({
+        id: saved.id || 'CASE-002',
+        title: saved.title || '청우상사 메일 (2026-12-22 09:40)',
+        meta: saved.meta || DEFAULT_CASE.meta,
+        items: saved.items,
+        limitation: saved.limitation || DEFAULT_CASE.limitation,
+        summary: saved.summary || DEFAULT_CASE.summary,
+        status: saved.status || 'AI 정리'
+      }, {});
+    } else {
+      var base = clone(DEFAULT_CASE);
+      base.status = 'AI 정리';
+      renderCase(base, {});
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

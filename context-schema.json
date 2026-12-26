@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/context.schema.json",
+  "title": "Integrated Context",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "counterpart",
+    "participants",
+    "case",
+    "records",
+    "commitments",
+    "requests",
+    "decisions",
+    "cautions",
+    "unresolved",
+    "updates",
+    "progress",
+    "summary",
+    "related_context",
+    "open_items",
+    "unknown",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "counterpart": {
+      "type": "object",
+      "required": ["name", "company"],
+      "properties": {
+        "name": { "type": "string" },
+        "company": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "company"],
+        "properties": {
+          "name": { "type": "string" },
+          "company": { "type": "string" },
+          "role": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": ["topic", "key"],
+      "properties": {
+        "topic": { "type": "string" },
+        "key": { "type": "string" },
+        "owner": { "type": ["string", "null"] },
+        "status": { "type": ["string", "null"] },
+        "next_action": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "channel", "at"],
+        "properties": {
+          "id": { "type": "string" },
+          "channel": { "enum": ["sms", "email", "call"] },
+          "at": { "type": "string" },
+          "purpose": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "commitments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/commitment" }
+    },
+    "requests": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/request" }
+    },
+    "decisions": { "type": "array", "items": { "type": "string" } },
+    "cautions": { "type": "array", "items": { "type": "string" } },
+    "unresolved": { "type": "array", "items": { "type": "string" } },
+    "updates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/update" }
+    },
+    "progress": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/progress" }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string" },
+        "source_record_ids": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "related_context": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/related_context" }
+    },
+    "open_items": { "type": "array", "items": { "type": "string" } },
+    "unknown": { "type": "array", "items": { "type": "string" } },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "commitment": {
+      "type": "object",
+      "required": ["text", "who", "status", "source_record_ids"],
+      "properties": {
+        "text": { "type": "string" },
+        "who": { "enum": ["me", "them", "unknown"] },
+        "from": { "type": ["string", "null"] },
+        "to": { "type": ["string", "null"] },
+        "due_text": { "type": ["string", "null"] },
+        "due_date": { "type": ["string", "null"] },
+        "due_time": { "type": ["string", "null"] },
+        "status": { "enum": ["active", "done", "unknown"] },
+        "source_record_ids": { "type": "array", "items": { "type": "string" } },
+        "needs_review": { "type": "boolean" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "required": ["text", "status", "source_record_ids"],
+      "properties": {
+        "text": { "type": "string" },
+        "status": { "enum": ["open", "answered", "unknown"] },
+        "from": { "type": ["string", "null"] },
+        "to": { "type": ["string", "null"] },
+        "source_record_ids": { "type": "array", "items": { "type": "string" } },
+        "needs_review": { "type": "boolean" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "progress": {
+      "type": "object",
+      "required": ["text", "source_record_id"],
+      "properties": {
+        "text": { "type": "string" },
+        "status": { "type": ["string", "null"] },
+        "who": { "enum": ["me", "them", "unknown"] },
+        "from": { "type": ["string", "null"] },
+        "to": { "type": ["string", "null"] },
+        "at": { "type": ["string", "null"] },
+        "source_record_id": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "related_context": {
+      "type": "object",
+      "required": ["counterpart", "record_id"],
+      "properties": {
+        "counterpart": {
+          "type": "object",
+          "required": ["name", "company"],
+          "properties": {
+            "name": { "type": "string" },
+            "company": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "record_id": { "type": "string" },
+        "at": { "type": ["string", "null"] },
+        "purpose": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "update": {
+      "type": "object",
+      "required": ["type", "target", "source_record_id", "text"],
+      "properties": {
+        "type": { "enum": ["added", "resolved", "changed", "unchanged"] },
+        "target": { "type": "string" },
+        "source_record_id": { "type": "string" },
+        "text": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["quote", "source_record_id", "kind"],
+      "properties": {
+        "quote": { "type": "string" },
+        "source_record_id": { "type": "string" },
+        "kind": { "enum": ["commitment", "request", "decision", "caution", "unresolved", "progress", "link"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연락 후 상대별 맥락 카드 정리</title>
+<style>
+  :root {
+    --ink: #111827;
+    --muted: #4b5563;
+    --line: #d1d5db;
+    --soft: #f3f4f6;
+    --accent: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .topline { height: 6px; background: var(--accent); }
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 44px 48px 64px;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding: 36px 0 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 900px;
+    font-size: clamp(17px, 1.6vw, 21px);
+    color: var(--muted);
+  }
+  .meta {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .flow {
+    margin: 32px 0 44px;
+  }
+  .flow-title {
+    margin: 0 0 12px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .flow-step {
+    padding: 18px 20px 18px 0;
+  }
+  .flow-step + .flow-step {
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+  .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .flow-step h3 {
+    margin: 10px 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .flow-step p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .flow-note {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .key-figures {
+    margin: 24px 0 0;
+  }
+  .key-figures-title {
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .key-figures ol {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+  }
+  .key-figures li + li {
+    margin-top: 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 48px;
+  }
+  section {
+    border-top: 2px solid var(--ink);
+    padding-top: 14px;
+  }
+  section h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  section h2 .num {
+    margin-right: 8px;
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    vertical-align: 2px;
+  }
+  section p {
+    margin: 0;
+    font-size: 14.5px;
+  }
+  section p + p {
+    margin-top: 8px;
+  }
+  .small {
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .table-wrap {
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--soft);
+    font-weight: 400;
+  }
+  tbody tr:last-child td {
+    border-bottom: 1px solid var(--ink);
+  }
+  .note {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .example {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .example strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .open {
+    margin-top: 32px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .open strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .page {
+      padding: 28px 20px 48px;
+    }
+    header {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .meta {
+      text-align: left;
+      white-space: normal;
+    }
+    .flow-grid {
+      grid-template-columns: 1fr;
+    }
+    .flow-step,
+    .flow-step + .flow-step {
+      padding: 14px 0;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+    .flow-step:first-child {
+      border-top: 0;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+    body {
+      font-size: 10pt;
+    }
+    .page {
+      max-width: none;
+      padding: 0;
+    }
+    .flow-grid,
+    .grid {
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<main class="page">
+
+  <header>
+    <div>
+      <p class="kicker">주제 페이지 · 2026. 12. 22.</p>
+      <h1>통화·메시지가 끝난 뒤<br>상대별 맥락 카드 정리</h1>
+      <p class="lead">연락 기록 한 건을 넣으면 기존 카드와 연락처를 참고해,<br>항목별 근거와 함께 맥락 카드를 만드는 도구예요.</p>
+    </div>
+    <p class="meta">문서 담당 주제 페이지<br>가상 자료만 사용</p>
+  </header>
+
+  <div class="key-figures" aria-labelledby="key-figures-title">
+    <p class="key-figures-title" id="key-figures-title">핵심 수치 요약</p>
+    <ol>
+      <li>지난 연락 파악 시간: 지금 <strong>2~10분</strong>, 목표 <strong>1분 내외</strong></li>
+      <li>약속·요청 누락과 답변 미흡: 지금 <strong>10건 중 2건</strong>, 목표 <strong>10건 중 1건 이하</strong></li>
+    </ol>
+  </div>
+
+  <section class="flow" aria-labelledby="flow-title">
+    <p class="flow-title" id="flow-title">Exhibit 1 · 처리 흐름</p>
+    <div class="flow-grid">
+      <div class="flow-step">
+        <span class="num">1</span>
+        <h3>연락이 옴</h3>
+        <p>방금 끝난 통화·메일·메시지·메모</p>
+      </div>
+      <div class="flow-step">
+        <span class="num">2</span>
+        <h3>이력 정리</h3>
+        <p>방금 끝난 기록 한 건을 기존 카드·연락처와 함께 정리</p>
+      </div>
+      <div class="flow-step">
+        <span class="num">3</span>
+        <h3>맥락 카드 작성·검토·저장</h3>
+        <p>5개 항목 + 근거 날짜·출처, 검토는 선택</p>
+      </div>
+      <div class="flow-step">
+        <span class="num">4</span>
+        <h3>다음 연락 때 표시</h3>
+        <p>카드에 쌓인 맥락을 다시 보여줌</p>
+      </div>
+    </div>
+    <p class="flow-note">애매하거나 어긋나면 '확인 필요'로 적고, 없는 내용을 지어내지 않아요.</p>
+  </section>
+
+  <div class="grid">
+
+    <section>
+      <h2><span class="num">01</span>사용자</h2>
+      <p>나 한 사람이 써요.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>목적</h2>
+      <p>나에게 주어진 연락 정보의 맥락을 관리한다. 새 연락이 오면 이전 맥락에 이어서 약속과 요청을 갱신한다.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">03</span>입력</h2>
+      <p>방금 끝난 연락 기록 한 건(통화·메일·메시지·메모 중 하나를 글로 적은 txt). 기존 카드와 가상 연락처 표는 함께 보는 참고 자료예요.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">04</span>출력</h2>
+      <p>마지막 연락일·수단, 지난 용건, 내 약속·기한, 미답변 요청을 넣고 항목마다 근거 날짜·출처를 붙여요.</p>
+      <p class="small">없으면 '기록 없음', 애매하거나 어긋나면 '확인 필요'로 적고 지어내지 않아요.</p>
+      <p class="example"><strong>예:</strong> 2026-12-21 14:30 통화, 김하늘(한빛물류, 가상), 배송 일정 확인, "내일 오전 9시까지 연락드리겠습니다", 요청 3건 중 1건 미답변. 요청 3건의 구체적 내용은 예시에 없어 '아직'으로 둠.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">05</span>제약조건</h2>
+      <p>모든 자료는 가상으로 만들고 실제 통화·이름·번호·회사 자료는 쓰지 않아요. 가상 예시의 이름·회사·번호도 모두 가상이에요.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">06</span>성공 기준</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>테스트 10건 기준</caption>
+          <thead>
+            <tr><th>지표</th><th>지금</th><th>목표</th><th>재는 방법</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>지난 연락 파악 시간(카드 정리 포함)</td><td><strong>2~10분</strong></td><td><strong>1분 내외</strong></td><td>기록 투입부터 카드 완독까지</td></tr>
+            <tr><td>약속·요청 누락 또는 답변 미흡</td><td><strong>10건 중 2건</strong></td><td><strong>10건 중 1건 이하</strong></td><td>카드의 약속·요청이 틀리거나 빠진 건수</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">지금 값은 추정이며 실측 전이에요.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">07</span>제외 범위</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>제외 항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>자동 연동·녹음·실시간 전사·자료 검색</td><td>휴대폰 자동 연동, 녹음 파일 처리, 통화 중 실시간 전사, 업무 자료 검색</td></tr>
+            <tr><td>다인 공유 사용</td><td>여러 사람이 같은 상대 정보를 함께 보는 일</td></tr>
+            <tr><td>공유 저장·권한 관리</td><td>누가 어떤 정보를 볼 수 있는지 정하는 일</td></tr>
+            <tr><td>기기 간 동기화</td><td>같은 기록을 여러 기기에서 함께 쓰는 일</td></tr>
+            <tr><td>개인 환경 한정</td><td>보안 또는 구현 기간 등의 사유로 개인 환경에서만 적용</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <aside class="open">
+    <strong>별첨 · 미확정</strong> 기기·저장 위치, 입력 txt 형식, 카드 화면 설계, 저장·보안·보존 기간은 아직 정해지지 않았어요.
+  </aside>
+
+</main>
+</body>
+</html>

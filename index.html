@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>현황판 — 통화·메시지가 끝난 뒤 상대별 맥락 카드 정리</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #d1d5db;
+      --soft: #f3f4f6;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .topline { height: 6px; background: var(--accent); }
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 36px 60px;
+    }
+    header {
+      padding: 8px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .kicker {
+      margin: 0 0 10px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      margin: 0 0 18px;
+      max-width: 880px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta dt { font-weight: 600; color: var(--ink); margin-right: 8px; }
+    .meta dd { margin: 0; }
+    section {
+      border-top: 2px solid var(--ink);
+      padding-top: 20px;
+      margin-top: 28px;
+    }
+    section h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+    section h2 .num {
+      margin-right: 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 640px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    thead th {
+      background: var(--soft);
+      font-weight: 600;
+    }
+    tbody tr:last-child td {
+      border-bottom: 2px solid var(--ink);
+    }
+    caption {
+      caption-side: top;
+      text-align: left;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .two-col > div {
+      min-width: 0;
+    }
+    .label {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .two-col p {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+    }
+    .open-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+    }
+    .open-list li { margin-top: 6px; }
+    .open-list li::before {
+      content: "•";
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .task-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .task-owner {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .task-owner strong { color: var(--ink); }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.done {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .badge.planned {
+      background: var(--soft);
+      border-color: var(--line);
+      color: var(--muted);
+    }
+    .badge.progress {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+    .links {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 15px;
+    }
+    .links li + li { margin-top: 6px; }
+    .links a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .open-note {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    @media (max-width: 760px) {
+      .page { padding: 24px 18px 48px; }
+      table { font-size: 13px; min-width: 560px; }
+      th, td { padding: 8px 10px; }
+      .two-col { grid-template-columns: 1fr; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="topline"></div>
+<main class="page">
+
+  <header>
+    <p class="kicker">현황판 · Day 4 완료</p>
+    <h1>통화·메시지가 끝난 뒤 상대별 맥락 카드 정리</h1>
+    <p class="lead">연락이 끝나면 5개 항목 맥락 카드로 정리하고, 검토·저장해 다음 연락 때 참고하게 해요.</p>
+    <dl class="meta">
+      <div><dt>담당</dt><dd>안강현</dd></div>
+      <div><dt>기준일</dt><dd>2026. 12. 26.</dd></div>
+      <div><dt>상태</dt><dd>Day 4 채점 완료</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <h2><span class="num">01</span>과제 한 줄</h2>
+    <p class="task-name">통화·메시지가 끝난 뒤 정리해 다음 연락 때 참고할 정보 만들기</p>
+    <p class="task-owner">담당 <strong>안강현</strong></p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>지금과 목표</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">지표</th><th scope="col">지금 값</th><th scope="col">목표 값</th><th scope="col">재는 방법</th><th scope="col">점수</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>지난 연락 파악 시간(카드 정리 포함)</td>
+            <td><strong>2~10분</strong></td>
+            <td><strong>1분 내외</strong></td>
+            <td>기록 투입부터 카드 완독까지</td>
+            <td>아직</td>
+          </tr>
+          <tr>
+            <td>약속·요청 누락 또는 답변 미흡</td>
+            <td><strong>10건 중 2건</strong></td>
+            <td><strong>10건 중 1건 이하</strong></td>
+            <td>카드의 약속·요청이 틀리거나 빠진 건수</td>
+            <td>10건 중 맞음<br>1차 <strong>7건</strong> · 2차 <strong>8건</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">지금 값은 추정이며 실측 전이에요. 점수는 가상 연락 10건을 채점한 결과예요. 2차에서 틀린 건은 2건이라 목표(1건 이하)에는 아직 닿지 않았어요.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>로드맵</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Day 2~Day 6 로드맵</caption>
+        <thead>
+          <tr><th scope="col">목표</th><th scope="col">확인할 것</th><th scope="col">상태</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Day 2 · 주제와 에이전트 팀</strong><br>주제 페이지(topic.html)와 현황판(index.html)을 만들고, 문서·계획·개발·리뷰·평가 담당의 에이전트 팀을 구성해 역할을 정한다</td>
+            <td>주제 페이지·현황판 동작, 에이전트 역할·날짜</td>
+            <td><span class="badge done">완료</span></td>
+          </tr>
+          <tr>
+            <td><strong>Day 3 · 검수 단위로 나눠서 맡기기</strong><br>통화·메시지 기록을 입력 정리, 약속·요청 추출, 병합, 카드 작성으로 나눠 맥락 카드 화면을 만들고, call-context-card 스킬과 통화 카드 처리 담당을 만들었어요. 후속 통화를 이전 카드와 병합할 때 약속이 빠지는 문제를 찾아 병합 규칙을 고쳤어요</td>
+            <td>단일 기록 검수, 데모 1차, 병합/갱신/관련 맥락</td>
+            <td><span class="badge done">완료</span></td>
+          </tr>
+          <tr>
+            <td><strong>Day 4 · 채점하고 고치기</strong><br>Solar API가 추출과 분류를, 규칙이 날짜 계산·검증·병합을 맡는 구조를 구현했어요. 규칙 추출을 평가해 24건 중 6건 통과를 기준선으로 잡고, 날짜 해석은 틀린 원인을 고쳐 20건 모두 통과했어요. 맥락 카드는 가상 연락 10건으로 채점해 1차 7건이 맞았고, 상대를 모르는 연락을 다루는 규칙을 더한 뒤 2차에서 8건이 맞았어요</td>
+            <td>테스트 입력, 기대 카드, 채점 기준, 고칠 점</td>
+            <td><span class="badge done">완료</span></td>
+          </tr>
+          <tr>
+            <td><strong>Day 5 · GitHub에 올리고 발표 준비</strong><br>저장소를 GitHub에 올리고 발표 자료와 리허설을 준비한다</td>
+            <td>저장소 링크, 발표 자료, 질문 대응</td>
+            <td><span class="badge planned">예정</span></td>
+          </tr>
+          <tr>
+            <td><strong>Day 6 · 발표</strong><br>발표한다</td>
+            <td>발표·리허설, 질문 대응</td>
+            <td><span class="badge planned">예정</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Day 2부터 Day 4까지 완료, 나머지는 예정이에요. 파일에 없는 내용은 ‘아직’이에요.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>막힌 것과 도움이 필요한 것</h2>
+    <ul class="open-list">
+      <li>API 키가 없어 Solar API의 실제 추출은 아직 평가하지 못했어요.</li>
+      <li>2차에서도 2건이 틀렸어요. 공용 번호로 온 이름 없는 전화에 다른 사람의 약속을 붙였고, 날짜와 요일이 어긋난 기한을 확인 필요로 표시하지 않았어요.</li>
+      <li>지난 연락을 파악하는 시간은 아직 실제로 재지 않았어요.</li>
+      <li>테스트가 10건뿐이라 처음 보는 연락에서도 점수가 유지되는지 확인이 필요해요.</li>
+    </ul>
+    <p class="open-note">도움이 필요한 것: Solar API 키 또는 크레딧 사용 방법</p>
+    <p class="open-note">데모는 가상 자료만 사용해요. 실제 연락처·통화·이름·번호는 쓰지 않아요.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>결과물 링크</h2>
+    <p class="note">문서 위치: 이 폴더와 work/ 아래예요. 기준일 2026. 12. 26. · 상대 경로예요.</p>
+    <ul class="links">
+      <li><a href="work/input-3/output-1.md">work/input-3/output-1.md</a> — 구조화된 기록 1</li>
+      <li><a href="work/input-3/output-2.md">work/input-3/output-2.md</a> — 약속·요청 목록</li>
+      <li><a href="work/input-3/output-3.md">work/input-3/output-3.md</a> — 맥락 카드 5개 항목과 작업 3 대응 표</li>
+      <li><a href="work/input-3/merge.md">work/input-3/merge.md</a> — 병합 (작업 3): 기존 카드와 새 추출 비교</li>
+      <li><a href="work/app/index.html">work/app/index.html</a> — 검토·저장 화면</li>
+      <li><a href="context-card-demo.html">context-card-demo.html</a> — 통합 맥락/갱신 데모</li>
+      <li><a href="work/app/mvp.html">work/app/mvp.html</a> — 원문 처리 화면(Solar·규칙)</li>
+      <li><a href="work/evaluation/llm-extraction/README.md">work/evaluation/llm-extraction/README.md</a> — Solar 추출 구조와 평가 방법</li>
+      <li><a href="work/evaluation/llm-extraction/report.md">work/evaluation/llm-extraction/report.md</a> — 추출 평가 결과</li>
+      <li><a href="eval/cases.csv">eval/cases.csv</a> — 테스트 입력과 기대 답</li>
+      <li><a href="eval/score.html">eval/score.html</a> — 채점표</li>
+      <li><a href="work/day3-plan.md">work/day3-plan.md</a> — Day 3 검수 단위 계획</li>
+      <li><a href="work/day3-review.md">work/day3-review.md</a> — Day 3 검수 기록</li>
+      <li><a href="topic.html">topic.html</a> — 주제 페이지</li>
+      <li><a href="agents-plan.md">agents-plan.md</a> — 에이전트 계획표</li>
+      <li><a href="agents-memo.txt">agents-memo.txt</a> — 메모(담당자와 기준)</li>
+      <li><a href="holdout/README.md">holdout/README.md</a> — 홀드아웃 틀 설명</li>
+      <li><a href="draft.md">draft.md</a> — 요구사항 초안</li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

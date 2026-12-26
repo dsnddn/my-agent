@@ -1,0 +1,1106 @@
+{
+  "rules": {
+    "cases": [
+      {
+        "id": "EX-T01",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "주문",
+            "actual": "주문",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "김수아",
+            "actual": "김수아",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T02",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "배송",
+            "actual": "배송",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "긴급",
+            "ok": false
+          },
+          "dept": {
+            "expected": "물류팀",
+            "actual": "물류팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "박도윤",
+            "actual": "박도윤",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T03",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "조현우",
+            "actual": "조현우",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.3333,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T04",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "불만",
+            "actual": "불만",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "긴급",
+            "ok": false
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "한지우",
+            "actual": "한지우",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T05",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "상품",
+            "actual": "주문",
+            "ok": false
+          },
+          "urgency": {
+            "expected": "낮음",
+            "actual": "보통",
+            "ok": false
+          },
+          "dept": {
+            "expected": "상품팀",
+            "actual": "고객지원팀",
+            "ok": false
+          },
+          "name": {
+            "expected": "보낸사람 미확인",
+            "actual": "보낸사람 미확인",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T06",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "해당없음",
+            "actual": "해당없음",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "낮음",
+            "actual": "낮음",
+            "ok": true
+          },
+          "dept": {
+            "expected": "해당없음",
+            "actual": "해당없음",
+            "ok": true
+          },
+          "name": {
+            "expected": "(주)새빛오피스",
+            "actual": "(주)새빛오피스",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      {
+        "id": "EX-T07",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "기타",
+            "actual": "기타",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "보낸사람 미확인",
+            "actual": "보낸사람 미확인",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      {
+        "id": "EX-T08",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "주문",
+            "actual": "주문",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "최민지",
+            "actual": "최민지",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T09",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "배송",
+            "actual": "배송",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "긴급",
+            "actual": "긴급",
+            "ok": true
+          },
+          "dept": {
+            "expected": "물류팀",
+            "actual": "물류팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "도하늘",
+            "actual": "도하늘",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T10",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "배서연",
+            "actual": "배서연",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T11",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "배송",
+            "actual": "배송",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "물류팀",
+            "actual": "물류팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "배서연",
+            "actual": "배서연",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-T12",
+        "split": "tune",
+        "checks": {
+          "category": {
+            "expected": "상품",
+            "actual": "상품",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "낮음",
+            "actual": "낮음",
+            "ok": true
+          },
+          "dept": {
+            "expected": "상품팀",
+            "actual": "상품팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "한지우",
+            "actual": "한지우",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 0.5,
+            "tp": 0,
+            "fp": 1,
+            "fn": 1,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H01",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "주문",
+            "actual": "기타",
+            "ok": false
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "오세훈",
+            "actual": "오세훈",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 1,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H02",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "기타",
+            "actual": "기타",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "광고팀",
+            "actual": "광고팀",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 1.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H03",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "신유나",
+            "actual": "신유나",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      {
+        "id": "EX-H04",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "상품",
+            "actual": "기타",
+            "ok": false
+          },
+          "urgency": {
+            "expected": "낮음",
+            "actual": "보통",
+            "ok": false
+          },
+          "dept": {
+            "expected": "상품팀",
+            "actual": "고객지원팀",
+            "ok": false
+          },
+          "name": {
+            "expected": "문채원",
+            "actual": "문채원",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 1,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H05",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "기타",
+            "actual": "기타",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "강민석",
+            "actual": "강민석",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          },
+          "due": {
+            "expected": "2026-12-28",
+            "actual": "\"2026-12-28\"",
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      {
+        "id": "EX-H06",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "윤소연",
+            "actual": "윤소연",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      {
+        "id": "EX-H07",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "배송",
+            "actual": "배송",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "긴급",
+            "ok": false
+          },
+          "dept": {
+            "expected": "물류팀",
+            "actual": "물류팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "김도현",
+            "actual": "김도현",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H08",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "조현우",
+            "actual": "조현우",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 1.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H09",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "박도윤",
+            "actual": "박도윤",
+            "ok": true
+          },
+          "requests": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      {
+        "id": "EX-H10",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "기타",
+            "actual": "기타",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "고객지원팀",
+            "actual": "고객지원팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "이수민",
+            "actual": "이수민",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 1.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H11",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "환불",
+            "actual": "환불",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "보통",
+            "actual": "보통",
+            "ok": true
+          },
+          "dept": {
+            "expected": "재무팀",
+            "actual": "재무팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "최민지",
+            "actual": "최민지",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 1.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "ok": false
+          }
+        },
+        "ok": false
+      },
+      {
+        "id": "EX-H12",
+        "split": "holdout",
+        "checks": {
+          "category": {
+            "expected": "상품",
+            "actual": "상품",
+            "ok": true
+          },
+          "urgency": {
+            "expected": "낮음",
+            "actual": "낮음",
+            "ok": true
+          },
+          "dept": {
+            "expected": "상품팀",
+            "actual": "상품팀",
+            "ok": true
+          },
+          "name": {
+            "expected": "한지우",
+            "actual": "한지우",
+            "ok": true
+          },
+          "requests": {
+            "precision": 0.0,
+            "recall": 0.5,
+            "tp": 0,
+            "fp": 1,
+            "fn": 1,
+            "ok": false
+          }
+        },
+        "ok": false
+      }
+    ],
+    "summary": {
+      "tune": {
+        "total": 12,
+        "passed": 2,
+        "category_accuracy": 0.9167,
+        "urgency_accuracy": 0.75,
+        "dept_accuracy": 0.9167,
+        "name_accuracy": 1.0,
+        "request_precision_micro": 0.55,
+        "request_recall_micro": 0.8462,
+        "request_f1_micro": 0.6667
+      },
+      "holdout": {
+        "total": 12,
+        "passed": 4,
+        "category_accuracy": 0.8333,
+        "urgency_accuracy": 0.8333,
+        "dept_accuracy": 0.9167,
+        "name_accuracy": 1.0,
+        "request_precision_micro": 0.4167,
+        "request_recall_micro": 0.625,
+        "request_f1_micro": 0.5
+      },
+      "all": {
+        "total": 24,
+        "passed": 6,
+        "category_accuracy": 0.875,
+        "urgency_accuracy": 0.7917,
+        "dept_accuracy": 0.9167,
+        "name_accuracy": 1.0,
+        "request_precision_micro": 0.5,
+        "request_recall_micro": 0.7619,
+        "request_f1_micro": 0.6038
+      }
+    },
+    "date": {
+      "total": 20,
+      "passed": 20
+    },
+    "normalization": {
+      "total": 12,
+      "passed": 9
+    }
+  },
+  "solar": {
+    "cases": [],
+    "summary": null
+  },
+  "dateTests": [
+    {
+      "id": "DT01",
+      "expected": "2026-12-25",
+      "actual": "2026-12-25",
+      "ok": true
+    },
+    {
+      "id": "DT02",
+      "expected": "2026-12-25 15:00",
+      "actual": "2026-12-25 15:00",
+      "ok": true
+    },
+    {
+      "id": "DT03",
+      "expected": "2026-12-26 09:00",
+      "actual": "2026-12-26 09:00",
+      "ok": true
+    },
+    {
+      "id": "DT04",
+      "expected": "2026-12-24 18:00",
+      "actual": "2026-12-24 18:00",
+      "ok": true
+    },
+    {
+      "id": "DT05",
+      "expected": "2026-12-24 12:00",
+      "actual": "2026-12-24 12:00",
+      "ok": true
+    },
+    {
+      "id": "DT06",
+      "expected": "2026-12-24 00:00",
+      "actual": "2026-12-24 00:00",
+      "ok": true
+    },
+    {
+      "id": "DT07",
+      "expected": "2026-12-28",
+      "actual": "2026-12-28",
+      "ok": true
+    },
+    {
+      "id": "DT08",
+      "expected": "2027-01-01",
+      "actual": "2027-01-01",
+      "ok": true
+    },
+    {
+      "id": "DT09",
+      "expected": "2026-12-30",
+      "actual": "2026-12-30",
+      "ok": true
+    },
+    {
+      "id": "DT10",
+      "expected": "2026-12-25",
+      "actual": "2026-12-25",
+      "ok": true
+    },
+    {
+      "id": "DT11",
+      "expected": "2026-12-30",
+      "actual": "2026-12-30",
+      "ok": true
+    },
+    {
+      "id": "DT12",
+      "expected": "2027-01-02",
+      "actual": "2027-01-02",
+      "ok": true
+    },
+    {
+      "id": "DT13",
+      "expected": "2026-12-25",
+      "actual": "2026-12-25",
+      "ok": true
+    },
+    {
+      "id": "DT14",
+      "expected": "2026-12-24",
+      "actual": "2026-12-24",
+      "ok": true
+    },
+    {
+      "id": "DT15",
+      "expected": "2026-12-24 21:00",
+      "actual": "2026-12-24 21:00",
+      "ok": true
+    },
+    {
+      "id": "DT16",
+      "expected": "2026-12-29 14:00",
+      "actual": "2026-12-29 14:00",
+      "ok": true
+    },
+    {
+      "id": "DT17",
+      "expected": "2026-12-26",
+      "actual": "2026-12-26",
+      "ok": true
+    },
+    {
+      "id": "DT18",
+      "expected": "2026-12-24 09:00",
+      "actual": "2026-12-24 09:00",
+      "ok": true
+    },
+    {
+      "id": "DT19",
+      "expected": "2026-12-24 15:30",
+      "actual": "2026-12-24 15:30",
+      "ok": true
+    },
+    {
+      "id": "DT20",
+      "expected": "2026-12-31 19:00",
+      "actual": "2026-12-31 19:00",
+      "ok": true
+    }
+  ],
+  "normalizationTests": [
+    {
+      "id": "NT01",
+      "fn": "normText",
+      "expected": "홍 길동",
+      "actual": "홍 길동",
+      "ok": true
+    },
+    {
+      "id": "NT02",
+      "fn": "normText",
+      "expected": "abc",
+      "actual": "ａｂｃ",
+      "ok": false
+    },
+    {
+      "id": "NT03",
+      "fn": "normPhone",
+      "expected": "01012345678",
+      "actual": "01012345678",
+      "ok": true
+    },
+    {
+      "id": "NT04",
+      "fn": "normPhone",
+      "expected": "821012345678",
+      "actual": "821012345678",
+      "ok": true
+    },
+    {
+      "id": "NT05",
+      "fn": "normPhone",
+      "expected": "01012345678",
+      "actual": "",
+      "ok": false
+    },
+    {
+      "id": "NT06",
+      "fn": "normEmail",
+      "expected": "hong@example.org",
+      "actual": "hong@example.org",
+      "ok": true
+    },
+    {
+      "id": "NT07",
+      "fn": "normEmail",
+      "expected": "hong@example.com",
+      "actual": "hong@example.com",
+      "ok": true
+    },
+    {
+      "id": "NT08",
+      "fn": "normEmail",
+      "expected": "hong@example.com",
+      "actual": "hong@example.com",
+      "ok": true
+    },
+    {
+      "id": "NT09",
+      "fn": "normDomain",
+      "expected": "example.com",
+      "actual": "example.com",
+      "ok": true
+    },
+    {
+      "id": "NT10",
+      "fn": "normDomain",
+      "expected": "example.com",
+      "actual": "www.example.com",
+      "ok": false
+    },
+    {
+      "id": "NT11",
+      "fn": "normText",
+      "expected": "kim chulsoo",
+      "actual": "kim chulsoo",
+      "ok": true
+    },
+    {
+      "id": "NT12",
+      "fn": "normPhone",
+      "expected": "01012345678",
+      "actual": "01012345678",
+      "ok": true
+    }
+  ]
+}

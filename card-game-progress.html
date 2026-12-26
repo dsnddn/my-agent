@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="solar-report">
+<title>카드 짝 맞추기 게임 진행 정리</title>
+<style>
+:root { --ink: #1f2937; --muted: #667085; --line: #e4e7ec; --soft: #f6f7f9; --accent: #2f5fd0; --accent-soft: #eef3fd; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--soft); color: var(--ink); font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.page { max-width: 860px; margin: 28px auto; padding: 48px 56px 56px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.report-head { padding-bottom: 18px; margin-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.report-head p { margin: 8px 0 0; color: #344054; }
+h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.3; letter-spacing: -0.01em; }
+h2 { margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 21px; line-height: 1.4; }
+h3 { margin: 26px 0 8px; font-size: 17px; line-height: 1.45; }
+h4, h5, h6 { margin: 20px 0 6px; font-size: 15.5px; color: #344054; }
+p { margin: 10px 0; }
+ul, ol { margin: 10px 0; padding-left: 1.4em; }
+li { margin: 4px 0; }
+li > ul, li > ol { margin: 4px 0; }
+a { color: var(--accent); }
+strong { font-weight: 700; }
+code { padding: 1px 5px; border-radius: 4px; background: var(--soft); font: 0.9em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 14px 0; padding: 14px 16px; border-radius: 8px; background: #111827; color: #f3f4f6; overflow-x: auto; }
+pre code { padding: 0; background: none; color: inherit; font-size: 13.5px; white-space: pre; overflow-wrap: normal; word-break: normal; }
+img { max-width: 100%; height: auto; }
+.table-wrap { margin: 14px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.55; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { background: var(--soft); font-weight: 700; border-bottom: 1px solid #cfd4dc; }
+tbody tr:last-child td { border-bottom: 0; }
+table.dense { font-size: 13.5px; }
+table.dense th, table.dense td { padding: 8px 9px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+.nw { white-space: nowrap; }
+.long { min-width: 16em; }
+td:not(.nw):not(.long) { min-width: 8em; }
+.note { margin: 14px 0; padding: 12px 16px; border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--accent-soft); }
+.note p { margin: 4px 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.kpi { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; min-width: 0; }
+.kpi-label { color: var(--muted); font-size: 13px; }
+.kpi-value { margin-top: 2px; font-size: 23px; font-weight: 700; line-height: 1.35; }
+.kpi-long { font-size: 18px; }
+.kpi-note { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.chart { margin: 18px 0; padding: 14px 16px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.chart figcaption { margin-bottom: 8px; font-size: 14.5px; font-weight: 700; }
+.chart svg { display: block; width: 100%; height: auto; }
+.toc { margin: 16px 0; padding: 12px 18px; border-radius: 8px; background: var(--soft); }
+.toc ul { margin: 0; padding-left: 0; list-style: none; }
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .page { margin: 0; padding: 26px 18px 34px; border: 0; border-radius: 0; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 19px; margin-top: 32px; }
+}
+@page { size: A4; margin: 18mm; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .page { max-width: none; margin: 0; padding: 0; border: 0; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  tr, figure, .chart, .kpi, .note, pre, img { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .table-wrap { overflow: visible; }
+  table { font-size: 9.5pt; }
+  .nw { white-space: normal; }
+  .long, td:not(.nw):not(.long) { min-width: 0; }
+  pre { white-space: pre-wrap; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="report-head"><h1 id="s1">카드 짝 맞추기 게임 진행 정리</h1><p>2026년 12월 23일 · 대상: game/index.html</p><p>이 요청은 game 폴더에 외부 라이브러리 없이 index.html 하나로 카드 짝 맞추기 게임을 만들기 전에, 완성도 기준을 질문 5개로 정하는 과정이었어요. 데스크톱 브라우저, 4쌍(8장), 제한 시간·실패 횟수 없음, 0.85초 뒤 자동 복귀와 키보드 조작, 뒤집기 애니메이션과 다시 시작을 기준으로 확정했고, 마지막에 카드 디자인을 업스테이지 톤으로 바꿔 승인했어요. 그 기준으로 단일 HTML을 구현하고 정적 검사를 마쳤지만, 실제 클릭 플레이는 브라우저 자동 테스트로 확인하지 못했어요.</p></header><section><h2 id="s2">1. 질문으로 확정한 기준</h2><div class="table-wrap"><table><thead><tr><th class="num nw">순서</th><th class="nw">질문</th><th class="nw">확정한 내용</th></tr></thead><tbody><tr><td class="num nw">1</td><td class="nw">어디서 즐기나요?</td><td>데스크톱 웹브라우저, 마우스·키보드</td></tr><tr><td class="num nw">2</td><td class="nw">한 판에 몇 쌍인가요?</td><td class="nw">4쌍, 카드 8장</td></tr><tr><td class="num nw">3</td><td class="nw">승패와 점수 규칙은?</td><td class="long">제한 시간·실패 횟수 없음. 시도 횟수·경과 시간·남은 짝을 보여 주고, 모두 맞히면 승리</td></tr><tr><td class="num nw">4</td><td class="nw">진행 동작은?</td><td class="long">두 장을 뒤집고 약 0.85초 뒤 자동 복귀, 그 사이 클릭 무시. 키보드 Tab/Enter·Space 지원</td></tr><tr><td class="num nw">5</td><td class="nw">화면 범위는?</td><td class="long">뒤집기 애니메이션, 반응형 배치, 다시 시작 버튼. 사운드 없이 글자·이모지 심볼, 단일 파일</td></tr></tbody></table></div><p>마지막에 카드 디자인을 업스테이지 디자인으로 바꾸고 승인해 달라는 요청이 있었어요.</p></section><section><h2 id="s3">2. 구현 방식</h2><ul><li><strong>상태와 규칙</strong>: 8장을 섞고(Fisher-Yates), 첫 카드와 둘째 카드를 구분해요. 두 장이 맞으면 380ms 뒤 짝으로 표시하고, 틀리면 850ms 뒤 뒷면으로 돌려요. 처리 중에는 잠가 세 번째 카드 클릭을 막아요.</li><li><strong>진행 표시</strong>: 시도 횟수는 두 번째 카드를 뒤집을 때 늘리고, 시간은 첫 카드를 뒤집을 때 시작해 승리 시점에 멈춰요. 남은 짝은 4에서 맞힌 쌍을 빼서 표시해요.</li><li><strong>화면</strong>: 데스크톱은 4열 2행, 520px 이하에서는 2열인 그리드예요. 통계 바와 다시 시작 버튼, 승리 요약 카드를 두었어요.</li><li><strong>키보드와 접근성</strong>: 카드를 버튼으로 만들어 Tab 이동과 Enter/Space 동작을 확보했어요. 카드 상태를 aria-label로 갱신하고, 상태 문구는 aria-live로 알려요. 승리 화면에서는 본문을 비활성화하고 요약 버튼에 포커스를 옮겨요. 모션 최소화 설정에서는 전환을 끄어요.</li></ul></section><section><h2 id="s4">3. 디자인과 파일</h2><div class="table-wrap"><table><thead><tr><th class="nw">항목</th><th class="nw">적용 내용</th></tr></thead><tbody><tr><td class="nw">색상</td><td class="long">화면 흰색, 잉크 #0A0D14, 본문 #52525B, 바이올렛 #5B52FF, 라임 #D2FF95, 보더 #CDD0D5</td></tr><tr><td class="nw">카드</td><td class="long">뒷면은 흰색·보더에 바이올렛 사각과 라임 점, 앞면은 바이올렛에 흰 심볼과 라임 바. 맞히면 라임 배경에 잉크 심볼과 바이올렛 바</td></tr><tr><td class="nw">글자</td><td class="long">Geist·Pretendard·시스템 폰트 순서. 외부 폰트 파일은 불러오지 않음</td></tr><tr><td class="nw">파일</td><td class="long">game/index.html 하나에 CSS와 JS를 포함. 외부 이미지·스크립트·폰트 참조 없음</td></tr></tbody></table></div><p>업스테이지 색상은 공개된 디자인 정리에서 참고한 토큰이고, 공식 로고나 브랜드 에셋은 사용하지 않았어요.</p></section><section><h2 id="s5">4. 확인한 것과 한계</h2><ul><li>HTML 태그 구조와 중복 ID, 스크립트가 참조하는 ID의 존재, CSS 괄호 짝(51쌍), script 태그 균형, 외부 http 참조가 없는지 정적 검사로 확인했어요.</li><li>Node나 브라우저 자동화 도구가 없어서 실제 클릭, 타이머, 승리 흐름을 자동 실행하지는 못했어요. 최종 확인은 브라우저에서 직접 플레이해 주세요.</li><li>시간은 첫 카드 뒤집힘 기준이고, 탭을 비운 동안에도 흐르는 방식이에요. 서버나 저장 기능은 없어요.</li></ul></section>
+</main>
+<script type="text/markdown" id="report-source">
+<\!-- request: 어떤 방식으로 진행한 거야? 한 페이지로 정리해줘 -->
+
+# 카드 짝 맞추기 게임 진행 정리
+
+2026년 12월 23일 · 대상: game/index.html
+
+이 요청은 game 폴더에 외부 라이브러리 없이 index.html 하나로 카드 짝 맞추기 게임을 만들기 전에, 완성도 기준을 질문 5개로 정하는 과정이었어요. 데스크톱 브라우저, 4쌍(8장), 제한 시간·실패 횟수 없음, 0.85초 뒤 자동 복귀와 키보드 조작, 뒤집기 애니메이션과 다시 시작을 기준으로 확정했고, 마지막에 카드 디자인을 업스테이지 톤으로 바꿔 승인했어요. 그 기준으로 단일 HTML을 구현하고 정적 검사를 마쳤지만, 실제 클릭 플레이는 브라우저 자동 테스트로 확인하지 못했어요.
+
+## 1. 질문으로 확정한 기준
+
+| 순서 | 질문 | 확정한 내용 |
+|---|---|---|
+| 1 | 어디서 즐기나요? | 데스크톱 웹브라우저, 마우스·키보드 |
+| 2 | 한 판에 몇 쌍인가요? | 4쌍, 카드 8장 |
+| 3 | 승패와 점수 규칙은? | 제한 시간·실패 횟수 없음. 시도 횟수·경과 시간·남은 짝을 보여 주고, 모두 맞히면 승리 |
+| 4 | 진행 동작은? | 두 장을 뒤집고 약 0.85초 뒤 자동 복귀, 그 사이 클릭 무시. 키보드 Tab/Enter·Space 지원 |
+| 5 | 화면 범위는? | 뒤집기 애니메이션, 반응형 배치, 다시 시작 버튼. 사운드 없이 글자·이모지 심볼, 단일 파일 |
+
+마지막에 카드 디자인을 업스테이지 디자인으로 바꾸고 승인해 달라는 요청이 있었어요.
+
+## 2. 구현 방식
+
+- **상태와 규칙**: 8장을 섞고(Fisher-Yates), 첫 카드와 둘째 카드를 구분해요. 두 장이 맞으면 380ms 뒤 짝으로 표시하고, 틀리면 850ms 뒤 뒷면으로 돌려요. 처리 중에는 잠가 세 번째 카드 클릭을 막아요.
+- **진행 표시**: 시도 횟수는 두 번째 카드를 뒤집을 때 늘리고, 시간은 첫 카드를 뒤집을 때 시작해 승리 시점에 멈춰요. 남은 짝은 4에서 맞힌 쌍을 빼서 표시해요.
+- **화면**: 데스크톱은 4열 2행, 520px 이하에서는 2열인 그리드예요. 통계 바와 다시 시작 버튼, 승리 요약 카드를 두었어요.
+- **키보드와 접근성**: 카드를 버튼으로 만들어 Tab 이동과 Enter/Space 동작을 확보했어요. 카드 상태를 aria-label로 갱신하고, 상태 문구는 aria-live로 알려요. 승리 화면에서는 본문을 비활성화하고 요약 버튼에 포커스를 옮겨요. 모션 최소화 설정에서는 전환을 끄어요.
+
+## 3. 디자인과 파일
+
+| 항목 | 적용 내용 |
+|---|---|
+| 색상 | 화면 흰색, 잉크 #0A0D14, 본문 #52525B, 바이올렛 #5B52FF, 라임 #D2FF95, 보더 #CDD0D5 |
+| 카드 | 뒷면은 흰색·보더에 바이올렛 사각과 라임 점, 앞면은 바이올렛에 흰 심볼과 라임 바. 맞히면 라임 배경에 잉크 심볼과 바이올렛 바 |
+| 글자 | Geist·Pretendard·시스템 폰트 순서. 외부 폰트 파일은 불러오지 않음 |
+| 파일 | game/index.html 하나에 CSS와 JS를 포함. 외부 이미지·스크립트·폰트 참조 없음 |
+
+업스테이지 색상은 공개된 디자인 정리에서 참고한 토큰이고, 공식 로고나 브랜드 에셋은 사용하지 않았어요.
+
+## 4. 확인한 것과 한계
+
+- HTML 태그 구조와 중복 ID, 스크립트가 참조하는 ID의 존재, CSS 괄호 짝(51쌍), script 태그 균형, 외부 http 참조가 없는지 정적 검사로 확인했어요.
+- Node나 브라우저 자동화 도구가 없어서 실제 클릭, 타이머, 승리 흐름을 자동 실행하지는 못했어요. 최종 확인은 브라우저에서 직접 플레이해 주세요.
+- 시간은 첫 카드 뒤집힘 기준이고, 탭을 비운 동안에도 흐르는 방식이에요. 서버나 저장 기능은 없어요.
+</script>
+</body>
+</html>
