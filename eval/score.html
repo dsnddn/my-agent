@@ -129,7 +129,7 @@
     <span>미선택 <b id="count2-unselected">10</b></span>
     <span class="score">2차 점수 <b id="score2">0</b> / 10</span>
   </div>
-  <p class="hint">위 숫자는 1·2차 점수입니다. 3~5차와 valid는 아래 표에 있습니다. 1·2차는 맨 아래 표에서 버튼을 눌러 직접 채점하고 비고를 적어 주세요. 처음 채점과 비고는 AI가 기대 답과 대조해 채운 초안이니 직접 확인해 주세요. 바꾼 버튼과 비고는 이 브라우저에 자동 저장됩니다. 2차 열은 run2.csv 결과를 채점한 것입니다.</p>
+  <p class="hint">위 숫자는 1·2차 점수입니다. 3~5차와 valid, test는 아래 표에 있습니다. 1·2차는 맨 아래 표에서 버튼을 눌러 직접 채점하고 비고를 적어 주세요. 처음 채점과 비고는 AI가 기대 답과 대조해 채운 초안이니 직접 확인해 주세요. 바꾼 버튼과 비고는 이 브라우저에 자동 저장됩니다. 2차 열은 run2.csv 결과를 채점한 것입니다.</p>
   <p class="status" id="status"></p>
 </header>
 <main>
@@ -145,11 +145,12 @@
         <tr><td>5차</td><td>앱(Solar API)</td><td>1~10번 · train</td><td>9</td><td>1</td><td>0</td><td>질문 두 개 중 하나를 빠뜨렸다 (1건)</td></tr>
         <tr><td>valid 1차</td><td>앱(Solar API)</td><td>11~20번 · 고칠 때 쓰지 않은 연락</td><td>6</td><td>3</td><td>1</td><td>바뀐 내용이 옛 카드에 반영되지 않았다 (2건)</td></tr>
         <tr><td>valid 2차</td><td>앱(Solar API)</td><td>31~40번 · 고칠 때 쓰지 않은 연락</td><td>7</td><td>2</td><td>1</td><td>내가 받아들인 일을 상대 요청으로 적었다 (2건)</td></tr>
-        <tr class="now"><td>valid 3차</td><td>앱(Solar API)</td><td>41~50번 · 고칠 때 쓰지 않은 연락</td><td>8</td><td>2</td><td>0</td><td>서로 다른 이유 1건씩</td></tr>
+        <tr><td>valid 3차</td><td>앱(Solar API)</td><td>41~50번 · 고칠 때 쓰지 않은 연락</td><td>8</td><td>2</td><td>0</td><td>서로 다른 이유 1건씩</td></tr>
+        <tr class="now"><td>test</td><td>앱(Solar API)</td><td>21~30번 · 다 고친 뒤 처음 보는 연락</td><td>9</td><td>1</td><td>0</td><td>이미 답한 요청이 남았다 (1건)</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="hint">1·2차와 3~5차는 답을 만든 방법이 달라 이어서 비교하지 않습니다. valid는 틀린 이유를 고친 뒤 매번 새 연락 10건으로 한 번씩만 실행했습니다. 차수마다 연락이 달라, 점수 차이가 모두 고친 효과라고 볼 수는 없습니다. valid 연락은 AI가 만든 가상 연락입니다.</p>
+  <p class="hint">1·2차와 3~5차는 답을 만든 방법이 달라 이어서 비교하지 않습니다. valid는 틀린 이유를 고친 뒤 매번 새 연락 10건으로 한 번씩만 실행했습니다. 차수마다 연락이 달라, 점수 차이가 모두 고친 효과라고 볼 수는 없습니다. test는 valid 3차와 같은 코드로 한 번만 실행했고, 결과를 보고 고치지 않았습니다. valid와 test 연락은 AI가 만든 가상 연락입니다.</p>
   <h2>valid 1차 채점 (11~20번)</h2>
   <div class="table-wrap">
     <table class="fit">
@@ -204,7 +205,7 @@
       </tbody>
     </table>
   </div>
-  <p class="hint">3~5차를 건별로 채점한 화면은 <a href="score-app.html">score-app.html</a>, valid를 채점한 화면은 <a href="score-valid.html">1차</a>, <a href="score-valid2.html">2차</a>, <a href="score-valid3.html">3차</a>입니다.</p>
+  <p class="hint">3~5차를 건별로 채점한 화면은 <a href="score-app.html">score-app.html</a>, valid를 채점한 화면은 <a href="score-valid.html">1차</a>, <a href="score-valid2.html">2차</a>, <a href="score-valid3.html">3차</a>, test를 채점한 화면은 <a href="score-test.html">score-test.html</a>입니다.</p>
   <h2>1·2차 채점 (1~10번)</h2>
   <div class="table-wrap">
     <table>

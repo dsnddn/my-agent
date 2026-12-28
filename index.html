@@ -236,13 +236,13 @@
 <main class="page">
 
   <header>
-    <p class="kicker">현황판 · Day 5 진행 중</p>
+    <p class="kicker">현황판 · Day 5 완료</p>
     <h1>통화·메시지가 끝난 뒤 상대별 맥락 카드 정리</h1>
     <p class="lead">연락이 끝나면 5개 항목 맥락 카드로 정리하고, 검토·저장해 다음 연락 때 참고하게 해요.</p>
     <dl class="meta">
       <div><dt>담당</dt><dd>안강현</dd></div>
-      <div><dt>기준일</dt><dd>2026. 12. 28.</dd></div>
-      <div><dt>상태</dt><dd>Day 5 진행 중 (공개 전 점검과 리허설 남음)</dd></div>
+      <div><dt>기준일</dt><dd>2026. 12. 29.</dd></div>
+      <div><dt>상태</dt><dd>Day 5 완료, Day 6 발표 예정</dd></div>
     </dl>
   </header>
 
@@ -282,14 +282,14 @@
             <td><strong>10건 중 2건</strong></td>
             <td><strong>10건 중 1건 이하</strong></td>
             <td>카드의 약속·요청이 틀리거나 빠진 건수</td>
-            <td>10건 중 맞음<br>1차 <strong>7건</strong> · 2차 <strong>8건</strong><br>3차 <strong>5건</strong> · 4차 <strong>9건</strong> · 5차 <strong>9건</strong><br>새 연락(valid) 1차 <strong>6건</strong> · 2차 <strong>7건</strong> · 3차 <strong>8건</strong></td>
+            <td>10건 중 맞음<br>1차 <strong>7건</strong> · 2차 <strong>8건</strong><br>3차 <strong>5건</strong> · 4차 <strong>9건</strong> · 5차 <strong>9건</strong><br>새 연락(valid) 1차 <strong>6건</strong> · 2차 <strong>7건</strong> · 3차 <strong>8건</strong><br>마지막 확인(test) <strong>9건</strong></td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="note">지금 값은 추정이며 실측 전이에요. 점수는 가상 연락 10건을 채점한 결과예요. 1·2차는 Solar Works 담당이 쓴 답이고, 3~5차는 앱에서 Solar API(solar-pro-4)를 불러 만든 답이라 조건이 달라요.</p>
     <p class="note">3~5차의 맞음 / 고침 / 틀림: 3차 5 / 3 / 2, 4차 9 / 0 / 1, 5차 9 / 1 / 0. 채점은 AI가 초안을 내고 제가 10건씩 직접 확인했어요.</p>
-    <p class="note">5차는 맞지 않은 건이 1건이라 이 10건에서는 목표(1건 이하) 안에 들어요. 다만 같은 10건을 보며 고치고 다시 잰 점수예요. 고칠 때 쓰지 않은 새 연락(valid)은 매번 다른 10건으로 한 번씩 쟀어요. valid는 제가 먼저 고른 뒤에 AI의 초안을 보는 방식으로 채점했어요. 맞음 / 고침 / 틀림은 1차 6/3/1, 2차 7/2/1, 3차 8/2/0이고, 30건을 합치면 맞음 21, 고침 7, 틀림 2예요. 연락과 기대 답은 AI가 만든 가상 자료예요. 맞지 않은 건이 아직 2건이라 목표에는 들지 못했어요.</p>
+    <p class="note">5차는 맞지 않은 건이 1건이라 이 10건에서는 목표(1건 이하) 안에 들어요. 다만 같은 10건을 보며 고치고 다시 잰 점수예요. 고칠 때 쓰지 않은 새 연락(valid)은 매번 다른 10건으로 한 번씩 쟀어요. valid는 제가 먼저 고른 뒤에 AI의 초안을 보는 방식으로 채점했어요. 맞음 / 고침 / 틀림은 1차 6/3/1, 2차 7/2/1, 3차 8/2/0이고, 30건을 합치면 맞음 21, 고침 7, 틀림 2예요. 연락과 기대 답은 AI가 만든 가상 자료예요. valid 3차는 맞지 않은 건이 2건이라 목표에 들지 못했어요. 다 고친 뒤 처음 보는 10건(test)을 한 번만 재니 맞음 9, 고침 1, 틀림 0이어서 이 10건에서는 목표 안이에요. 다만 10건만 잰 결과라 다른 연락에서는 달라질 수 있어요.</p>
   </section>
 
   <section id="s3" class="panel">
@@ -317,9 +317,9 @@
             <td><span class="badge done">완료</span></td>
           </tr>
           <tr>
-            <td><strong>Day 5 · GitHub에 올리고 발표 준비</strong><br>앱에서 Solar API(solar-pro-4)를 불러 새 연락으로 카드를 갱신하고, 업무 폴더의 문서를 관련된 약속·요청에 연결했어요. 시연은 새 전화가 오면 카드를 보며 진행 상황을 답하고, 통화에서 바뀐 기한이 카드에 반영되는 흐름이에요. 통화가 끝나면 Solar의 판단과 코드 검사 과정을 실시간으로 보여 줘요. 처음에는 통화 내용을 붙여 넣고, 진행 상황을 적고, 결과마다 검토 완료를 눌러야 했어요. 지금은 통화를 끊고 업무 파일을 저장하면 정리되고, 사람은 애매한 것만 확인해요. 틀린 할 일이나 기한은 카드에서 바로 고칠 수 있어요. 앱의 답을 가상 연락 10건으로 세 번 재며 고쳤어요(맞음 5건 → 9건 → 9건). GitHub에 처음 올렸고, 과제 소개와 로드맵 발표 화면을 만들었어요. 공개 전 점검과 리허설은 남았어요</td>
+            <td><strong>Day 5 · GitHub에 올리고 발표 준비</strong><br>앱에서 Solar API(solar-pro-4)를 불러 새 연락으로 카드를 갱신하고, 업무 폴더의 문서를 관련된 약속·요청에 연결했어요. 시연은 새 전화가 오면 카드를 보며 진행 상황을 답하고, 통화를 끊으면 바뀐 기한이 카드에 반영되고, 이어서 온 메일이 저절로 할 일이 되는 흐름이에요. 통화가 끝나면 Solar의 판단과 코드 검사 과정을 실시간으로 보여 줘요. 처음에는 통화 내용을 붙여 넣고, 진행 상황을 적고, 결과마다 검토 완료를 눌러야 했어요. 지금은 통화를 끊고 업무 파일을 저장하면 정리되고, 사람은 애매한 것만 확인해요. 틀린 할 일이나 기한은 카드에서 바로 고칠 수 있어요. 앱의 답을 가상 연락 10건으로 세 번 재며 고쳤어요(맞음 5건 → 9건 → 9건). 이어서 고칠 때 쓰지 않은 새 연락으로 세 번 더 쟀고(맞음 6건 → 7건 → 8건), 마지막 확인(test)은 한 번만 재서 10건 중 9건이 맞았어요. 과제 소개, 평가, 로드맵 발표 화면을 만들었고, 공개 전 점검을 마치고 GitHub에 올려 공개 주소를 만들었어요</td>
             <td>저장소 링크, 발표 자료, 질문 대응</td>
-            <td><span class="badge progress">진행 중</span></td>
+            <td><span class="badge done">완료</span></td>
           </tr>
           <tr>
             <td><strong>Day 6 · 발표</strong><br>발표한다</td>
@@ -329,7 +329,7 @@
         </tbody>
       </table>
     </div>
-    <p class="note">Day 2부터 Day 4까지 완료, Day 5는 진행 중, Day 6은 예정이에요. 파일에 없는 내용은 ‘아직’이에요.</p>
+    <p class="note">Day 2부터 Day 5까지 완료, Day 6은 예정이에요. 파일에 없는 내용은 ‘아직’이에요.</p>
   </section>
 
   <section id="s4" class="panel">
@@ -339,8 +339,8 @@
       <li>5차에서 1건을 고쳐야 했어요. 질문이 두 개인 연락에서 답하지 않은 질문 하나(점심을 같이 할 수 있는지)를 빠뜨렸어요. 4차에서는 맞았던 건이라 실행할 때마다 답이 달라지는 것으로 추정해요.</li>
       <li>5차 뒤에 약속과 요청을 나누는 규칙과 ‘3일 내로’, ‘30분 뒤’ 같은 기한을 계산하는 보정을 더했고, valid 1차 뒤에도 코드를 두 번 고쳤어요. 그래서 3~5차 점수는 지금보다 이전 코드의 점수예요.</li>
       <li>지난 연락을 파악하는 시간은 아직 실제로 재지 않았어요.</li>
-      <li>체험한 분의 의견: “통화 요약은 다른 앱에도 있고, 통화·문자·메일을 합치는 정도는 다른 사람도 쉽게 만들 수 있다.” 이 의견을 보고, 업무 폴더와 연결해 어디까지 했는지 답하는 것을 차별점으로 삼았고, 다음은 로컬 LLM으로 보안을 더하려고 해요. 그 뒤에는 사용자가 플러그인으로 내 업무에 맞게 바꾸고, 서로 공유하는 환경을 만들려고 해요. 쓰는 사람이 늘수록 연결되는 업무도 늘어나요(아직 계획이에요).</li>
-      <li>공개 전 점검이 남았고, 저장소를 공개할지는 아직 정하지 않았어요.</li>
+      <li>체험한 분의 의견: “통화 요약은 다른 앱에도 있고, 통화·문자·메일을 합치는 정도는 다른 사람도 쉽게 만들 수 있다.” 이 의견을 보고, 업무 폴더와 연결해 어디까지 했는지 답하는 것을 차별점으로 삼았고, 다음은 워드·엑셀·PDF 문서까지 연결하려고 해요. 그 뒤에는 갤럭시가 통화 녹음을 저장하는 폴더를 읽는 안드로이드 앱을 만들려고 해요. 그러면 직접 입력하지 않아도 통화가 카드에 정리돼요(아직 계획이에요).</li>
+      <li>통화 녹음을 글로 바꾸는 단계는 아직 연결하지 않았어요. 시연에서는 통화 칸에 입력한 대화로 대신해요.</li>
     </ul>
     <p class="open-note">도움이 필요한 것: 취소된 일이 옛 카드에 남는 문제를 규칙으로 고칠지, AI에게 주는 지시문으로 고칠지</p>
     <p class="open-note">데모는 가상 자료만 사용해요. 실제 연락처·통화·이름·번호는 쓰지 않아요.</p>
@@ -348,9 +348,11 @@
 
   <section id="s5" class="panel">
     <h2><span class="num">05</span>결과물 링크</h2>
-    <p class="note">문서 위치: 이 폴더와 work/ 아래예요. 기준일 2026. 12. 28. · 상대 경로예요.</p>
+    <p class="note">문서 위치: 이 폴더와 work/ 아래예요. 기준일 2026. 12. 29. · 상대 경로예요.</p>
     <ul class="links">
-      <li><a href="https://github.com/dsnddn/my-agent">github.com/dsnddn/my-agent</a> — 저장소(비공개, 공개 여부는 아직)</li>
+      <li><a href="https://github.com/dsnddn/my-agent">github.com/dsnddn/my-agent</a> — 저장소</li>
+      <li><a href="https://dsnddn.github.io/my-agent/">dsnddn.github.io/my-agent</a> — 공개 주소(현황판)</li>
+      <li><a href="https://dsnddn.github.io/my-agent/app/">dsnddn.github.io/my-agent/app</a> — 결과 화면(맥락 카드 데모, Solar 정리는 노트북에서 서버를 켰을 때만 동작)</li>
       <li><a href="work/app/demo.html">work/app/demo.html</a> — 맥락 카드 데모(실제 Solar 호출은 노트북에서 서버를 켰을 때만, 저장된 실행 결과도 볼 수 있음)</li>
       <li><a href="work/server/card_engine.py">work/server/card_engine.py</a> — 새 연락으로 카드를 갱신하는 코드</li>
       <li><a href="work/server/work_memo.py">work/server/work_memo.py</a> — 업무 메모를 약속·요청에 연결하는 코드</li>
@@ -372,9 +374,10 @@
       <li><a href="work/evaluation/llm-extraction/README.md">work/evaluation/llm-extraction/README.md</a> — Solar 추출 구조와 평가 방법</li>
       <li><a href="work/evaluation/llm-extraction/report.md">work/evaluation/llm-extraction/report.md</a> — 추출 평가 결과</li>
       <li><a href="eval/cases.csv">eval/cases.csv</a> — 테스트 입력과 기대 답</li>
-      <li><a href="eval/score.html">eval/score.html</a> — 채점표(차수별 점수, valid, 1·2차)</li>
+      <li><a href="eval/score.html">eval/score.html</a> — 채점표(차수별 점수, valid, test, 1·2차)</li>
       <li><a href="eval/score-app.html">eval/score-app.html</a> — 채점 화면(3~5차) · <a href="eval/score-app.csv">score-app.csv</a> 채점 결과</li>
       <li><a href="eval/score-valid.html">eval/score-valid.html</a> — 채점 화면(valid 1차) · <a href="eval/score-valid2.html">2차</a> · <a href="eval/score-valid3.html">3차</a> · <a href="eval/score-valid.csv">score-valid.csv</a> 채점 결과 · <a href="work/valid.csv">work/valid.csv</a> 실행 결과</li>
+      <li><a href="eval/score-test.html">eval/score-test.html</a> — 채점 화면(test) · <a href="eval/score-test.csv">score-test.csv</a> 채점 결과 · <a href="work/test.csv">work/test.csv</a> 실행 결과</li>
       <li><a href="work/day3-plan.md">work/day3-plan.md</a> — Day 3 검수 단위 계획</li>
       <li><a href="work/day3-review.md">work/day3-review.md</a> — Day 3 검수 기록</li>
       <li><a href="topic.html">topic.html</a> — 주제 페이지</li>

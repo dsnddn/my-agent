@@ -6,11 +6,7 @@ upstage-key.txt
 .venv-eval/
 .solar-work/
 __pycache__/
-mail-eval/github-publish/
+mail-eval/
+github-publish/
 .cred
-eval/test/
-eval/test-cases.csv
-eval/score-test.html
-work/test.csv
-work/test-cards.json
 work/train*

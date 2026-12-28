@@ -1,0 +1,202 @@
+{
+ "source": "평가용 가상 연락 41·42·22·44·48번을 실제 앱(Solar)이 정리한 카드 그대로(사용자 채점: 맞음). id와 review만 더함.",
+ "cards": [
+  {
+   "name": "강다인",
+   "company": "별솔디자인",
+   "status": "기존",
+   "guidance": "",
+   "last_contact": {
+    "at": "2026-12-24",
+    "method": "메일"
+   },
+   "purpose": "안내 책자용 회사 연혁 정리 요청 및 표지 색 확정",
+   "items": [
+    {
+     "prev_id": 1,
+     "from_id": null,
+     "due": "2026-12-30",
+     "due_text": "12월 30일까지",
+     "quote": "네, 30일까지 정리해서 보내 드리겠습니다.",
+     "check": null,
+     "change": "추가",
+     "kind": "내 약속",
+     "text": "회사 연혁 정리해서 보내기",
+     "reason": "상대가 안내 책자에 넣을 회사 연혁을 12월 30일까지 정리해 달라고 요청했고, 내가 30일까지 정리해서 보내겠다고 답했다.",
+     "work": [],
+     "history": [],
+     "source_at": "2026-12-24",
+     "source_method": "메일"
+    }
+   ],
+   "done": [],
+   "facts": [
+    {
+     "text": "안내 책자 표지 색",
+     "quote": "표지 색은 남색으로 정했습니다."
+    }
+   ],
+   "id": "case-41",
+   "review": "AI 정리"
+  },
+  {
+   "name": "배수진",
+   "company": "서강물류",
+   "status": "기존",
+   "guidance": "",
+   "last_contact": {
+    "at": "2026-12-24",
+    "method": "메시지"
+   },
+   "purpose": "출고 일정표 발송 확인 및 1월 물량 문의",
+   "items": [
+    {
+     "prev_id": 2,
+     "from_id": null,
+     "due": null,
+     "due_text": null,
+     "quote": "혹시 1월 물량은 얼마나 되나요?",
+     "check": "1월 물량 답변 필요",
+     "change": "추가",
+     "kind": "상대 요청",
+     "text": "1월 물량 답변하기",
+     "reason": "상대가 1월 물량을 물었고 '나'가 아직 답하지 않았다.",
+     "work": [],
+     "history": [],
+     "source_at": "2026-12-24",
+     "source_method": "메시지"
+    }
+   ],
+   "done": [
+    {
+     "prev_id": 1,
+     "from_id": null,
+     "due": "2026-12-24",
+     "due_text": "12/24까지",
+     "quote": null,
+     "check": null,
+     "change": "완료",
+     "kind": "내 약속",
+     "text": "출고 일정표 보내기",
+     "reason": "기존 카드",
+     "work": [],
+     "history": [],
+     "done_quote": "출고 일정표 방금 메일로 보냈습니다.",
+     "done_reason": "메일로 보냈다고 직접 말했으므로 완료로 본다.",
+     "done_at": "2026-12-24",
+     "done_method": "메시지"
+    }
+   ],
+   "facts": [],
+   "id": "case-42",
+   "review": "AI 정리"
+  },
+  {
+   "name": "장미르",
+   "company": "이음교육",
+   "status": "새 연락처",
+   "guidance": "연락처에 없는 이름이에요. 같은 번호를 쓰는 사람(조민서, 최라온)의 카드와 합치지 않았어요.",
+   "last_contact": {
+    "at": "2026-12-23",
+    "method": "통화"
+   },
+   "purpose": "교육장 배치도 요청",
+   "items": [
+    {
+     "prev_id": 1,
+     "from_id": null,
+     "due": "2027-01-06",
+     "due_text": "1월 6일까지",
+     "quote": "네, 1월 6일까지 보내 드리겠습니다.",
+     "check": null,
+     "change": "추가",
+     "kind": "내 약속",
+     "text": "교육장 배치도 보내기",
+     "reason": "상대가 교육장 배치도를 요청했고 내가 1월 6일까지 보내겠다고 말했으므로 내 약속으로 추가한다.",
+     "work": [],
+     "history": [],
+     "source_at": "2026-12-23",
+     "source_method": "통화"
+    }
+   ],
+   "done": [],
+   "facts": [
+    {
+     "text": "상대 이름: 장미르",
+     "quote": "이음교육에 새로 온 장미르라고 합니다."
+    },
+    {
+     "text": "상대 회사: 이음교육",
+     "quote": "이음교육에 새로 온 장미르라고 합니다."
+    },
+    {
+     "text": "요청 자료: 교육장 배치도",
+     "quote": "교육장 배치도를 받을 수 있을까요?"
+    }
+   ],
+   "id": "case-22",
+   "review": "AI 정리"
+  },
+  {
+   "name": "문가영",
+   "company": "나래소프트",
+   "status": "기존",
+   "guidance": "",
+   "last_contact": {
+    "at": "2026-12-24",
+    "method": "메시지"
+   },
+   "purpose": "시험 운영 날짜 확정 및 접속 주소 발송 안내",
+   "items": [],
+   "done": [
+    {
+     "prev_id": 1,
+     "from_id": null,
+     "due": null,
+     "due_text": null,
+     "quote": null,
+     "check": null,
+     "change": "완료",
+     "kind": "상대 요청",
+     "text": "시험 운영 날짜 정해서 알려 주기",
+     "reason": "기존 카드",
+     "work": [],
+     "history": [],
+     "done_quote": "1월 6일로 하겠습니다.",
+     "done_reason": "상대가 시험 운영 날짜를 물었고 내가 1월 6일로 답했으므로 요청을 완료로 처리하고, 내가 정한 날짜를 내 약속으로 추가한다.",
+     "done_at": "2026-12-24",
+     "done_method": "메시지"
+    }
+   ],
+   "facts": [
+    {
+     "text": "접속 주소 발송 예정일: 2027-01-05 (시험 운영 전날)",
+     "quote": "접속 주소는 제가 그 전날 보내 드릴게요."
+    }
+   ],
+   "id": "case-44",
+   "review": "AI 정리"
+  },
+  {
+   "name": "신우진",
+   "company": "나래소프트",
+   "status": "기존",
+   "guidance": "",
+   "last_contact": {
+    "at": "2026-12-24",
+    "method": "메시지"
+   },
+   "purpose": "회의 준비에 대한 감사와 인사",
+   "items": [],
+   "done": [],
+   "facts": [
+    {
+     "text": "회의 자료 준비 완료",
+     "quote": "자료도 깔끔했습니다."
+    }
+   ],
+   "id": "case-48",
+   "review": "AI 정리"
+  }
+ ]
+}
