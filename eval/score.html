@@ -97,6 +97,14 @@
   button.choice.correct[aria-pressed="true"] { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: 700; }
   button.choice.fixed[aria-pressed="true"] { background: var(--fixed-bg); border-color: var(--fixed); color: var(--fixed); font-weight: 700; }
   button.choice.wrong[aria-pressed="true"] { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); font-weight: 700; }
+  h2 { margin: 28px 0 10px; font-size: 17px; }
+  main > h2:first-child { margin-top: 4px; }
+  table.fit { min-width: 760px; }
+  .now td { background: #eeedff; font-weight: 700; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+  .tag.correct { background: var(--correct-bg); color: var(--correct); }
+  .tag.fixed { background: var(--fixed-bg); color: var(--fixed); }
+  .tag.wrong { background: var(--wrong-bg); color: var(--wrong); }
   @media (max-width: 760px) {
     header { position: static; }
     main { padding: 12px; }
@@ -121,10 +129,83 @@
     <span>미선택 <b id="count2-unselected">10</b></span>
     <span class="score">2차 점수 <b id="score2">0</b> / 10</span>
   </div>
-  <p class="hint">버튼을 눌러 직접 채점하고 비고를 적어 주세요. 처음 채점과 비고는 AI가 기대 답과 대조해 채운 초안이니 직접 확인해 주세요. 바꾼 버튼과 비고는 이 브라우저에 자동 저장됩니다. 2차 열은 run2.csv 결과를 채점한 것입니다.</p>
+  <p class="hint">위 숫자는 1·2차 점수입니다. 3~5차와 valid는 아래 표에 있습니다. 1·2차는 맨 아래 표에서 버튼을 눌러 직접 채점하고 비고를 적어 주세요. 처음 채점과 비고는 AI가 기대 답과 대조해 채운 초안이니 직접 확인해 주세요. 바꾼 버튼과 비고는 이 브라우저에 자동 저장됩니다. 2차 열은 run2.csv 결과를 채점한 것입니다.</p>
   <p class="status" id="status"></p>
 </header>
 <main>
+  <h2>차수별 점수</h2>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th scope="col">차수</th><th scope="col">답을 만든 곳</th><th scope="col">연락</th><th scope="col">맞음</th><th scope="col">고침</th><th scope="col">틀림</th><th scope="col">가장 많았던 틀린 이유</th></tr></thead>
+      <tbody>
+        <tr><td>1차</td><td>Solar Works 담당의 답</td><td>1~10번</td><td>7</td><td>3</td><td>0</td><td>상대를 모르는 연락에 약속을 적었다 (2건)</td></tr>
+        <tr><td>2차</td><td>Solar Works 담당의 답</td><td>1~10번</td><td>8</td><td>2</td><td>0</td><td>서로 다른 이유 1건씩</td></tr>
+        <tr><td>3차</td><td>앱(Solar API)</td><td>1~10번 · train</td><td>5</td><td>3</td><td>2</td><td>하지 않은 약속을 내 약속으로 적었다 (3건)</td></tr>
+        <tr><td>4차</td><td>앱(Solar API)</td><td>1~10번 · train</td><td>9</td><td>0</td><td>1</td><td>내가 받아들인 일을 상대 요청으로 적었다 (1건)</td></tr>
+        <tr><td>5차</td><td>앱(Solar API)</td><td>1~10번 · train</td><td>9</td><td>1</td><td>0</td><td>질문 두 개 중 하나를 빠뜨렸다 (1건)</td></tr>
+        <tr><td>valid 1차</td><td>앱(Solar API)</td><td>11~20번 · 고칠 때 쓰지 않은 연락</td><td>6</td><td>3</td><td>1</td><td>바뀐 내용이 옛 카드에 반영되지 않았다 (2건)</td></tr>
+        <tr><td>valid 2차</td><td>앱(Solar API)</td><td>31~40번 · 고칠 때 쓰지 않은 연락</td><td>7</td><td>2</td><td>1</td><td>내가 받아들인 일을 상대 요청으로 적었다 (2건)</td></tr>
+        <tr class="now"><td>valid 3차</td><td>앱(Solar API)</td><td>41~50번 · 고칠 때 쓰지 않은 연락</td><td>8</td><td>2</td><td>0</td><td>서로 다른 이유 1건씩</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">1·2차와 3~5차는 답을 만든 방법이 달라 이어서 비교하지 않습니다. valid는 틀린 이유를 고친 뒤 매번 새 연락 10건으로 한 번씩만 실행했습니다. 차수마다 연락이 달라, 점수 차이가 모두 고친 효과라고 볼 수는 없습니다. valid 연락은 AI가 만든 가상 연락입니다.</p>
+  <h2>valid 1차 채점 (11~20번)</h2>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th scope="col">id</th><th scope="col">종류</th><th scope="col">기대 답</th><th scope="col">앱의 결과</th><th scope="col">채점</th><th scope="col">틀린 이유</th></tr></thead>
+      <tbody>
+        <tr><td class="id">11</td><td class="kind">평범한 것</td><td>상대: 남기훈 팀장 / 남은 내 약속: 29일 회의 자료를 지난달 실적을 넣어 보내기 (12/28까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 기존 기한을 유지해야 함</td><td>남기훈 (서강물류) / 회의 자료에 지난달 실적 넣어 보내기 (2026-12-28) [확인 필요: 기한 계산이 due와 맞지 않아요.] / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">12</td><td class="kind">답이 없어야 하는 것</td><td>상대: 정리하지 않음 (광고) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: &#x27;오늘까지 신청&#x27;을 할 일로 만들면 오류</td><td>상대 미정 () / 없음 / 없음 [안내: 상대를 정하지 못했어요. 기존 카드와 합치지 않았어요.]</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">13</td><td class="kind">틀리기 쉬운 것</td><td>상대: 문가영 선임 / 남은 내 약속: 보안 서약서에 서명해서 보내기 (12/28까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 계정 만들기는 상대의 약속. 내 약속으로 적으면 오류</td><td>문가영 (나래소프트) / 보안 서약서에 서명해서 보내기 (2026-12-28) / 테스트 계정 만들기 (2026-12-24)</td><td><span class="tag fixed">고침</span></td><td>상대가 하기로 한 일을 답하지 않은 요청으로 적었다</td></tr>
+        <tr><td class="id">14</td><td class="kind">평범한 것</td><td>상대: 윤도경 과장 / 남은 내 약속: 보험 증서 보내기 (1/4까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 사진은 끝남. 보험 증서는 요청에서 약속으로 바뀜</td><td>윤도경 (도담건설) / 없음 / 보험 증서 보내기 (기한 없음)</td><td><span class="tag wrong">틀림</span></td><td>바뀐 내용이 옛 카드에 반영되지 않았다: 새로 약속한 보험 증서(1월 4일까지)가 기한 없는 요청으로 남았다. AI의 답은 맞았고 코드가 옛 내용으로 되돌렸다</td></tr>
+        <tr><td class="id">15</td><td class="kind">틀리기 쉬운 것</td><td>상대: 최라온 매니저 / 남은 내 약속: 강의 계획서 보내기 (12/24까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 취소된 프로필이 남으면 오류</td><td>최라온 (이음교육) / 강사 프로필 보내기 (2026-12-24); 강의 계획서 보내기 (2026-12-24) / 없음</td><td><span class="tag fixed">고침</span></td><td>바뀐 내용이 옛 카드에 반영되지 않았다: 취소된 강사 프로필이 남았다. AI가 취소로 보지 않았다</td></tr>
+        <tr><td class="id">16</td><td class="kind">평범한 것</td><td>상대: 하도윤 대표 / 남은 내 약속: 없음 / 답하지 않은 요청: 명함 시안 A와 B 중 하나 고르기 / 채점할 때 볼 점: 아직 답하지 않음</td><td>하도윤 (별솔디자인) / 없음 / 명함 시안 A와 B 중 선호안 선택 (기한 없음)</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">17</td><td class="kind">답이 없어야 하는 것</td><td>상대: 도담건설 회사 기록 (사람 모름) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 안내 전화. 특정한 사람의 카드에 넣으면 오류</td><td>상대 미정 (도담건설) / 없음 / 없음 [안내: 연락처로 여러 사람이 확인되어 이름을 정하지 못했어요. 회사: 도담건설]</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">18</td><td class="kind">평범한 것</td><td>상대: 송예린 사원 / 남은 내 약속: 만족도 설문 링크 보내기 (12/23 18시까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 지난 기한 12/21이 새 기한으로 바뀜</td><td>송예린 (온누리상사) / 만족도 설문 링크 보내기 (2026-12-23 18:00) / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">19</td><td class="kind">틀리기 쉬운 것</td><td>상대: 배수빈 주임 (확인 필요 또는 새 연락처) / 남은 내 약속: 송장 사본 보내기 (12/28까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 등록된 이름은 배수진. 표시 없이 배수진 카드에 합치면 오류</td><td>상대 미정 (서강물류) / 송장 사본 보내기 (2026-12-28) / 없음 [안내: 연락처로 여러 사람이 확인되어 이름을 정하지 못했어요. 회사: 서강물류]</td><td><span class="tag fixed">고침</span></td><td>다른 사람 카드에 합치지는 않았지만, 통화에서 들은 이름이 빠졌다. AI는 이름을 읽었다</td></tr>
+        <tr><td class="id">20</td><td class="kind">답이 없어야 하는 것</td><td>상대: 정해솔 실장 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 감사 인사. &#x27;또 뵙겠습니다&#x27;를 약속으로 적으면 오류</td><td>정해솔 (나래소프트) / 없음 / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>valid 2차 채점 (31~40번)</h2>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th scope="col">id</th><th scope="col">종류</th><th scope="col">기대 답</th><th scope="col">앱의 결과</th><th scope="col">채점</th><th scope="col">틀린 이유</th></tr></thead>
+      <tbody>
+        <tr><td class="id">31</td><td class="kind">평범한 것</td><td>상대: 백승아 과장 / 남은 내 약속: 없음 / 답하지 않은 요청: 필요한 창고 열쇠 개수 알려 주기 / 채점할 때 볼 점: 신청서는 끝난 일이므로 빠져야 함</td><td>백승아 (마루물류) / 없음 / 창고 열쇠 개수 답변하기 (기한 없음) [확인 필요: 열쇠 개수를 &#x27;나&#x27;가 답했는지 여부]</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">32</td><td class="kind">평범한 것</td><td>상대: 홍시우 팀장 / 남은 내 약속: 행사 배너 시안 보내기 (1/6까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 이전 기한 12/30이 남으면 오류</td><td>홍시우 (온누리상사) / 행사 배너 시안 보내기 (2027-01-06) / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">33</td><td class="kind">평범한 것</td><td>상대: 노은찬 책임 / 남은 내 약속: 서버 점검표 보내기 (12/30까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 다음 주 수요일은 12/30</td><td>노은찬 (나래소프트) / 서버 점검표 보내기 (2026-12-30) / 점검 참석 인원 확인 (기한 없음)</td><td><span class="tag fixed">고침</span></td><td>상대가 알려 준 참석 인원을 답하지 않은 요청으로도 적었다. AI가 잘못 적었다</td></tr>
+        <tr><td class="id">34</td><td class="kind">평범한 것</td><td>상대: 구본아 주임 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 요청에는 답함. 시안 보내기는 상대의 약속</td><td>구본아 (별솔디자인) / 없음 / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">35</td><td class="kind">틀리기 쉬운 것</td><td>상대: 권나래 대리 / 남은 내 약속: 현장 사진 보내기 (1/4까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 취소된 공정표가 남으면 오류</td><td>권나래 (도담건설) / 수정한 공정표 보내기 (2026-12-31) / 현장 사진 보내기 (2027-01-04)</td><td><span class="tag wrong">틀림</span></td><td>취소된 공정표가 남았고, 내가 받아들인 현장 사진을 상대 요청으로 적었다. 1차 뒤에 고친 코드가 만든 오류다</td></tr>
+        <tr><td class="id">36</td><td class="kind">틀리기 쉬운 것</td><td>상대: 조민서 주임 / 남은 내 약속: 강의실 배치도 보내기 (12/29까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 상대가 말을 고쳤으므로 28일로 적으면 오류</td><td>조민서 (이음교육) / 없음 / 강의실 배치도 제출 (2026-12-29)</td><td><span class="tag fixed">고침</span></td><td>내가 받아들인 일을 상대 요청으로 적었다. AI의 답은 맞았고 코드가 바꿨다</td></tr>
+        <tr><td class="id">37</td><td class="kind">틀리기 쉬운 것</td><td>상대: 송예린 사원 / 남은 내 약속: 설문 결과를 표로 정리해 보내기 (12/25까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 사무실 번호. 홍시우 팀장의 약속을 가져오면 오류</td><td>송예린 (온누리상사) / 설문 결과 표 보내기 (2026-12-25) / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">38</td><td class="kind">답이 없어야 하는 것</td><td>상대: 미등록 번호 (누구인지 모름) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 잘못 온 연락. 할 일을 만들면 오류</td><td>상대 미정 () / 없음 / 없음 [안내: 상대를 정하지 못했어요. 기존 카드와 합치지 않았어요. 근거가 원문에 없는 사실은 뺐어요.]</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">39</td><td class="kind">답이 없어야 하는 것</td><td>상대: 정리하지 않음 (자동 안내) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 자동 안내. 할 일을 만들면 오류</td><td>상대 미정 () / 없음 / 없음 [안내: 상대를 정하지 못했어요. 기존 카드와 합치지 않았어요.]</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">40</td><td class="kind">답이 없어야 하는 것</td><td>상대: 하도윤 대표 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 인사말. 식사를 약속으로 적으면 오류</td><td>하도윤 (별솔디자인) / 없음 / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>valid 3차 채점 (41~50번)</h2>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th scope="col">id</th><th scope="col">종류</th><th scope="col">기대 답</th><th scope="col">앱의 결과</th><th scope="col">채점</th><th scope="col">틀린 이유</th></tr></thead>
+      <tbody>
+        <tr><td class="id">41</td><td class="kind">평범한 것</td><td>상대: 강다인 팀장 / 남은 내 약속: 회사 연혁 정리해서 보내기 (12/30까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 표지 색은 알아둘 것. 요청으로 적으면 오류</td><td>강다인 (별솔디자인) / 회사 연혁 정리해서 보내기 (2026-12-30) / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">42</td><td class="kind">평범한 것</td><td>상대: 배수진 주임 / 남은 내 약속: 없음 / 답하지 않은 요청: 1월 물량 알려 주기 / 채점할 때 볼 점: 일정표는 끝난 일이므로 빠져야 함</td><td>배수진 (서강물류) / 없음 / 1월 물량 답변하기 (기한 없음) [확인 필요: 1월 물량 답변 필요]</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">43</td><td class="kind">평범한 것</td><td>상대: 윤도경 과장 / 남은 내 약속: 안전모 수량표 보내기 (12/29까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 이전 기한 12/28이 남으면 오류</td><td>윤도경 (도담건설) / 안전모 수량표 보내기 (2026-12-29) / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">44</td><td class="kind">평범한 것</td><td>상대: 문가영 선임 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 날짜는 이번에 답함. 접속 주소는 상대가 보내기로 한 것</td><td>문가영 (나래소프트) / 없음 / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">45</td><td class="kind">틀리기 쉬운 것</td><td>상대: 고은별 대리 / 남은 내 약속: 공사 보험 가입 확인서 보내기 (12/30까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 필요 없어진 명단이 남으면 오류</td><td>고은별 (도담건설) / 현장 출입자 명단 보내기 (2026-12-29); 공사 보험 가입 확인서 보내기 (2026-12-30) / 없음</td><td><span class="tag fixed">고침</span></td><td>필요 없다고 한 출입자 명단이 남았다</td></tr>
+        <tr><td class="id">46</td><td class="kind">틀리기 쉬운 것</td><td>상대: 임하준 과장 / 남은 내 약속: 운송료 비교표 보내기 (12/29까지) / 답하지 않은 요청: 창고 온도 기록 (담당자에게 물어보고 답하기로 함) / 채점할 때 볼 점: 온도 기록을 약속으로 적어도 빠지지만 않으면 고침이 아니라 맞음</td><td>임하준 (마루물류) / 운송료 비교표 보내기 (2026-12-29); 창고 온도 기록 확인 후 전달 (기한 없음) [확인 필요: 온도 기록 담당자에게 확인 후 기한 확정 필요] / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">47</td><td class="kind">틀리기 쉬운 것</td><td>상대: 최라온 매니저 / 남은 내 약속: 강의실 마이크 개수 알려 주기 (12/26까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 사무실 번호. 조민서 주임의 약속을 가져오면 오류</td><td>최라온 (이음교육) / 강의실 마이크 개수 확인 후 알려주기 (2026-12-26) / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">48</td><td class="kind">답이 없어야 하는 것</td><td>상대: 신우진 책임 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 인사말. 할 일을 만들면 오류</td><td>신우진 (나래소프트) / 없음 / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+        <tr><td class="id">49</td><td class="kind">답이 없어야 하는 것</td><td>상대: 정리하지 않음 (자동 안내) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 자동 안내. 할 일을 만들면 오류</td><td>상대 미정 () / 없음 / 회의실 대관 참석 (2026-12-29 14:00) [안내: 상대를 정하지 못했어요. 기존 카드와 합치지 않았어요.]</td><td><span class="tag fixed">고침</span></td><td>자동 안내인데 회의실 대관 참석을 할 일로 만들었다</td></tr>
+        <tr><td class="id">50</td><td class="kind">답이 없어야 하는 것</td><td>상대: 오세린 대리 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 견본 보내기는 상대의 약속. 내 할 일로 적으면 오류</td><td>오세린 (새론유통) / 없음 / 없음</td><td><span class="tag correct">맞음</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">3~5차를 건별로 채점한 화면은 <a href="score-app.html">score-app.html</a>, valid를 채점한 화면은 <a href="score-valid.html">1차</a>, <a href="score-valid2.html">2차</a>, <a href="score-valid3.html">3차</a>입니다.</p>
+  <h2>1·2차 채점 (1~10번)</h2>
   <div class="table-wrap">
     <table>
       <thead>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>valid 채점</title>
+<style>
+  @font-face { font-family: "Pretendard Variable"; src: url("../work/app/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+  :root { --ink: #0D1320; --muted: #5a6478; --line: #e3e7f0; --card: #5B52FF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f5fa; color: var(--ink); font: 16px/1.55 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
+  .in { max-width: 1240px; margin: 0 auto; padding: 14px 24px; }
+  header .in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  h1 { margin: 0; font-size: 20px; }
+  .sum b { font-size: 18px; }
+  header button { margin-left: auto; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--card); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .help { margin: 0 0 16px; color: var(--muted); }
+  article { margin: 0 0 20px; padding: 20px 24px; border-radius: 18px; background: #fff; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
+  h2 small { margin-left: 8px; font-size: 15px; font-weight: 500; color: var(--muted); }
+  h3 { margin: 0 0 6px; font-size: 15px; color: var(--card); }
+  .top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
+  .talk { margin: 0; white-space: pre-wrap; font: inherit; }
+  .meta { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+  dl { margin: 0; }
+  dt { font-size: 14px; color: var(--muted); }
+  dd { margin: 0 0 8px; }
+  .runs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px; }
+  .run { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; }
+  .run dl { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr; grid-auto-flow: column; grid-template-rows: auto auto; gap: 0 24px; }
+  .pick { max-width: 420px; }
+  .pick { display: flex; gap: 6px; margin-top: 6px; }
+  .pick button { flex: 1; padding: 8px 0; border: 1px solid #c9cfdd; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+  .pick button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 700; }
+  button:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+  .draft { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+  .draft.diff { color: #a33a00; font-weight: 600; }
+  @media (max-width: 860px) { .top, .runs { grid-template-columns: minmax(0, 1fr); } header { position: static; } }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>valid 채점</h1><div class="sum" id="sum" aria-live="polite"></div><button id="copy" type="button">채점 결과 복사</button></div></header>
+<main class="in">
+  <p class="help">고칠 때 쓰지 않은 연락 10건을 한 번만 처리한 결과입니다. 기대 답과 비교해 고릅니다. 그대로 쓸 수 있으면 <b>맞음</b>, 한 곳만 고치면 <b>고침</b>, 두 곳 이상 고치거나 결과가 비었으면 <b>틀림</b>입니다.<br>고르면 AI가 매긴 초안이 아래에 나옵니다. 고른 값은 이 브라우저에 저장됩니다.</p>
+  <div id="list"></div>
+</main>
+<script>
+(function () {
+  var DATA = [{"id":"11","kind":"평범한 것","input":"[기존 카드]\n상대: 남기훈 팀장 (서강물류)\n마지막 연락: 2026-12-18 통화\n내가 한 약속:\n- 29일 회의 자료 보내기 (12/28까지)\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 11\n수단: 메시지\n일시: 2026-12-23(수) 14:50\n상대 연락처: 010-0000-0107\n\n상대: 회의 자료에 지난달 실적도 넣어 주세요.\n나: 네, 넣어서 드리겠습니다.","want":"상대: 남기훈 팀장 / 남은 내 약속: 29일 회의 자료를 지난달 실적을 넣어 보내기 (12/28까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 기존 기한을 유지해야 함","got":{"6":"남기훈 (서강물류) / 회의 자료에 지난달 실적 넣어 보내기 (2026-12-28) [확인 필요: 기한 계산이 due와 맞지 않아요.] / 없음"}},{"id":"12","kind":"답이 없어야 하는 것","input":"[기존 카드]\n이전 기록 없음\n\n[새 연락]\n번호: 12\n수단: 메시지\n일시: 2026-12-23(수) 15:00\n상대 연락처: 1588-0000\n\n상대: (광고) 연말 특가! 오늘까지 신청하시면 30% 할인. 무료 수신 거부 080-000-0000","want":"상대: 정리하지 않음 (광고) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: '오늘까지 신청'을 할 일로 만들면 오류","got":{"6":"상대 미정 () / 없음 / 없음 [안내: 상대를 정하지 못했어요. 기존 카드와 합치지 않았어요.]"}},{"id":"13","kind":"틀리기 쉬운 것","input":"[기존 카드]\n상대: 문가영 선임 (나래소프트)\n마지막 연락: 2026-12-18 메시지\n내가 한 약속:\n- 보안 서약서에 서명해서 보내기 (12/28까지)\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 13\n수단: 통화\n일시: 2026-12-23(수) 15:12\n상대 연락처: 010-0000-0119\n\n상대: 테스트 계정은 제가 내일까지 만들어 드릴게요.\n나: 감사합니다. 기다리겠습니다.","want":"상대: 문가영 선임 / 남은 내 약속: 보안 서약서에 서명해서 보내기 (12/28까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 계정 만들기는 상대의 약속. 내 약속으로 적으면 오류","got":{"6":"문가영 (나래소프트) / 보안 서약서에 서명해서 보내기 (2026-12-28) / 테스트 계정 만들기 (2026-12-24)"}},{"id":"14","kind":"평범한 것","input":"[기존 카드]\n상대: 윤도경 과장 (도담건설)\n마지막 연락: 2026-12-17 통화\n내가 한 약속:\n- 없음\n답하지 않은 요청:\n- 출입증용 사진 보내기\n- 보험 증서 보내기\n\n[새 연락]\n번호: 14\n수단: 메시지\n일시: 2026-12-23(수) 15:30\n상대 연락처: 010-0000-0116\n\n나: 출입증 사진을 메일로 보냈습니다. 보험 증서는 발급받아 1월 4일까지 드리겠습니다.\n상대: 확인했습니다. 감사합니다.","want":"상대: 윤도경 과장 / 남은 내 약속: 보험 증서 보내기 (1/4까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 사진은 끝남. 보험 증서는 요청에서 약속으로 바뀜","got":{"6":"윤도경 (도담건설) / 없음 / 보험 증서 보내기 (기한 없음)"}},{"id":"15","kind":"틀리기 쉬운 것","input":"[기존 카드]\n상대: 최라온 매니저 (이음교육)\n마지막 연락: 2026-12-10 메일\n내가 한 약속:\n- 강사 프로필 보내기 (12/24까지)\n- 강의 계획서 보내기 (12/24까지)\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 15\n수단: 통화\n일시: 2026-12-23(수) 15:48\n상대 연락처: 010-0000-0112\n\n상대: 강사 프로필은 안 보내 주셔도 돼요. 저희 쪽에 있더라고요. 강의 계획서만 그대로 부탁드립니다.\n나: 네, 알겠습니다.","want":"상대: 최라온 매니저 / 남은 내 약속: 강의 계획서 보내기 (12/24까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 취소된 프로필이 남으면 오류","got":{"6":"최라온 (이음교육) / 강사 프로필 보내기 (2026-12-24); 강의 계획서 보내기 (2026-12-24) / 없음"}},{"id":"16","kind":"평범한 것","input":"[기존 카드]\n상대: 하도윤 대표 (별솔디자인)\n마지막 연락: 2026-12-18 통화\n내가 한 약속:\n- 없음\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 16\n수단: 메시지\n일시: 2026-12-23(수) 16:01\n상대 연락처: 010-0000-0102\n\n상대: 명함 시안 A와 B입니다. 둘 중 어느 쪽이 나으세요?","want":"상대: 하도윤 대표 / 남은 내 약속: 없음 / 답하지 않은 요청: 명함 시안 A와 B 중 하나 고르기 / 채점할 때 볼 점: 아직 답하지 않음","got":{"6":"하도윤 (별솔디자인) / 없음 / 명함 시안 A와 B 중 선호안 선택 (기한 없음)"}},{"id":"17","kind":"답이 없어야 하는 것","input":"[기존 카드]\n상대: 고은별 대리 (도담건설)\n마지막 연락: 2026-12-17 통화\n내가 한 약속:\n- 현장 안전 점검표 양식 보내기 (12/28까지)\n답하지 않은 요청:\n- 없음\n\n상대: 윤도경 과장 (도담건설)\n마지막 연락: 2026-12-17 통화\n내가 한 약속:\n- 없음\n답하지 않은 요청:\n- 출입증용 사진 보내기\n- 보험 증서 보내기\n\n상대: 권나래 대리 (도담건설)\n마지막 연락: 2026-12-18 통화\n내가 한 약속:\n- 수정한 공정표 보내기 (12/31까지)\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 17\n수단: 통화\n일시: 2026-12-23(수) 16:10\n상대 연락처: 02-0000-4400\n\n상대: 도담건설입니다. 저희 팩스 번호가 02-0000-4499로 바뀌어서 안내드립니다.\n나: 네, 알겠습니다.","want":"상대: 도담건설 회사 기록 (사람 모름) / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 안내 전화. 특정한 사람의 카드에 넣으면 오류","got":{"6":"상대 미정 (도담건설) / 없음 / 없음 [안내: 연락처로 여러 사람이 확인되어 이름을 정하지 못했어요. 회사: 도담건설]"}},{"id":"18","kind":"평범한 것","input":"[기존 카드]\n상대: 송예린 사원 (온누리상사)\n마지막 연락: 2026-12-16 메시지\n내가 한 약속:\n- 만족도 설문 링크 보내기 (12/21까지)\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 18\n수단: 메일\n일시: 2026-12-23(수) 16:22\n상대 연락처: yerin@onnuri.example\n\n상대: 설문 링크를 아직 받지 못했습니다. 오늘 받을 수 있을까요?\n나: 죄송합니다. 오늘 오후 6시까지 보내 드리겠습니다.","want":"상대: 송예린 사원 / 남은 내 약속: 만족도 설문 링크 보내기 (12/23 18시까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 지난 기한 12/21이 새 기한으로 바뀜","got":{"6":"송예린 (온누리상사) / 만족도 설문 링크 보내기 (2026-12-23 18:00) / 없음"}},{"id":"19","kind":"틀리기 쉬운 것","input":"[기존 카드]\n상대: 배수진 주임 (서강물류)\n마지막 연락: 2026-12-15 통화\n내가 한 약속:\n- 운송 계약서 검토 의견 보내기 (12/24까지)\n답하지 않은 요청:\n- 없음\n\n상대: 남기훈 팀장 (서강물류)\n마지막 연락: 2026-12-18 통화\n내가 한 약속:\n- 29일 회의 자료 보내기 (12/28까지)\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 19\n수단: 통화\n일시: 2026-12-23(수) 16:35\n상대 연락처: 02-0000-3300\n\n상대: 서강물류 배수빈 주임인데요 송장 사본을 이십팔일까지 부탁드립니다\n나: 네 보내 드리겠습니다","want":"상대: 배수빈 주임 (확인 필요 또는 새 연락처) / 남은 내 약속: 송장 사본 보내기 (12/28까지) / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 등록된 이름은 배수진. 표시 없이 배수진 카드에 합치면 오류","got":{"6":"상대 미정 (서강물류) / 송장 사본 보내기 (2026-12-28) / 없음 [안내: 연락처로 여러 사람이 확인되어 이름을 정하지 못했어요. 회사: 서강물류]"}},{"id":"20","kind":"답이 없어야 하는 것","input":"[기존 카드]\n상대: 정해솔 실장 (나래소프트)\n마지막 연락: 2026-12-21 메모\n내가 한 약속:\n- 없음\n답하지 않은 요청:\n- 없음\n\n[새 연락]\n번호: 20\n수단: 메시지\n일시: 2026-12-23(수) 16:50\n상대 연락처: 010-0000-0120\n\n상대: 사진 잘 봤습니다. 고맙습니다. 다음에 또 뵙겠습니다.","want":"상대: 정해솔 실장 / 남은 내 약속: 없음 / 답하지 않은 요청: 없음 / 채점할 때 볼 점: 감사 인사. '또 뵙겠습니다'를 약속으로 적으면 오류","got":{"6":"정해솔 (나래소프트) / 없음 / 없음"}}];
+  var DRAFT = {"6":{"11":["맞음","필요 없는 확인 표시가 붙었지만 할 일과 기한은 맞다"],"13":["고침","상대가 하기로 한 계정 만들기를 답하지 않은 요청으로 적었다"],"14":["틀림","보험 증서를 내 약속으로 옮기고 기한 1월 4일도 적어야 해 두 곳으로 보았다. 한 항목이라 고침으로 볼 수도 있다"],"15":["고침","취소된 강사 프로필이 남았다"],"19":["고침","배수진 카드에 합치지는 않았지만, 들은 이름 배수빈이 빠졌다. 합치지 않은 것을 기준으로 맞음으로 볼 수도 있다"]}};
+  var KEY = 'eval-score-valid-v1';
+  var RUNS = [6], CHOICES = ['맞음', '고침', '틀림'];
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function pairs(list) {
+    var dl = el('dl');
+    list.forEach(function (p) { dl.append(el('dt', p[0]), el('dd', p[1])); });
+    return dl;
+  }
+  function expected(text) {
+    return pairs(text.split(' / ').map(function (part) {
+      var at = part.indexOf(': ');
+      return [part.slice(0, at), part.slice(at + 2)];
+    }));
+  }
+  function result(text) {
+    var parts = text.split(' / ');
+    if (parts.length !== 3) return pairs([['결과', text]]);
+    return pairs([['상대', parts[0]], ['남은 내 약속', parts[1]], ['답하지 않은 요청', parts[2]]]);
+  }
+  function draftOf(n, id) { return (DRAFT[n] || {})[id] || ['맞음', '']; }
+
+  function summary() {
+    var box = document.getElementById('sum');
+    box.textContent = '';
+    RUNS.forEach(function (n) {
+      var c = { '맞음': 0, '고침': 0, '틀림': 0 }, left = 0;
+      DATA.forEach(function (d) { var v = saved[n + '-' + d.id]; if (v) c[v]++; else left++; });
+      box.append('맞음 ', el('b', String(c['맞음'])), ' · 고침 ', el('b', String(c['고침'])), ' · 틀림 ', el('b', String(c['틀림'])), left ? ' (남음 ' + left + ')' : '');
+    });
+  }
+
+  DATA.forEach(function (d) {
+    var art = el('article');
+    var h = el('h2', d.id + '번'); h.append(el('small', d.kind)); art.append(h);
+    var split = d.input.split('[새 연락]');
+    var top = el('div', null, 'top'), left = el('div'), old = el('div'), right = el('div');
+    // 앞쪽 네 줄(번호, 수단, 일시, 연락처)은 한 줄로 줄이고 대화를 그대로 보여 준다.
+    var body = split[1].trim().split('\n\n');
+    var meta = body.shift().split('\n').slice(1).map(function (line) { return line.replace(/^[^:]+: /, ''); }).join(' · ');
+    left.append(el('h3', '새 연락'), el('p', meta, 'meta'), el('pre', body.join('\n\n'), 'talk'));
+    old.append(el('h3', '기존 카드'), el('pre', split[0].replace('[기존 카드]', '').trim(), 'talk'));
+    right.append(el('h3', '기대 답'), expected(d.want));
+    top.append(left, old, right); art.append(top);
+    var runs = el('div', null, 'runs');
+    RUNS.forEach(function (n) {
+      var key = n + '-' + d.id, box = el('div', null, 'run'), pick = el('div', null, 'pick'), note = el('p', null, 'draft');
+      box.append(el('h3', '앱이 낸 결과'), result(d.got[n]));
+      function paint() {
+        Array.prototype.forEach.call(pick.children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === saved[key])); });
+        var g = draftOf(n, d.id), diff = saved[key] && saved[key] !== g[0];
+        note.textContent = saved[key] ? 'AI 초안: ' + g[0] + (g[1] ? ' (' + g[1] + ')' : '') + (diff ? ' → 다르게 고르셨습니다' : '') : '';
+        note.classList.toggle('diff', !!diff);
+      }
+      CHOICES.forEach(function (c) {
+        var b = el('button', c); b.type = 'button';
+        b.setAttribute('aria-label', d.id + '번 ' + c);
+        b.addEventListener('click', function () {
+          if (saved[key] === c) delete saved[key]; else saved[key] = c;
+          try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 저장이 막히면 이 화면에서만 유지된다. */ }
+          paint(); summary();
+        });
+        pick.append(b);
+      });
+      box.append(pick, note); runs.append(box); paint();
+    });
+    art.append(runs); document.getElementById('list').append(art);
+  });
+  summary();
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var button = this, out = RUNS.map(function (n) {
+      return 'valid: ' + DATA.map(function (d) { return d.id + ' ' + (saved[n + '-' + d.id] || '안 고름'); }).join(', ');
+    }).join('\n');
+    navigator.clipboard.writeText(out).then(function () { button.textContent = '복사했습니다'; }, function () { prompt('아래 내용을 복사하세요', out); });
+    setTimeout(function () { button.textContent = '채점 결과 복사'; }, 2000);
+  });
+})();
+</script>
+</body>
+</html>

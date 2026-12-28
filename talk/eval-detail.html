@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평가와 개선</title>
+<style>
+  /* 색과 글꼴은 work/app/demo.html과 같다. */
+  @font-face { font-family: "Pretendard Variable"; src: url("../work/app/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: swap; }
+  :root { --ink: #0D1320; --muted: #5a6478; --line: #e3e7f0; --card: #5B52FF; --lime: #D2FF95; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.5) 100%), linear-gradient(100deg, #CFEFA9 0%, #DAF3BE 24%, #D8ECDF 42%, #CDD7F4 56%, #C5C2F9 76%, #B9B4F9 100%) fixed;
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 28px;
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .topbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; padding: 8px 48px; background: #fff; }
+  .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand span { color: var(--card); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs a { padding: 6px 16px; border-radius: 999px; color: var(--muted); font-size: 24px; font-weight: 600; text-decoration: none; }
+  .tabs a[aria-current] { background: var(--ink); color: #fff; }
+  .tabs a:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+  main { flex: 1 1 auto; display: flex; flex-direction: column; overflow-x: clip; }
+  .screen { flex: 1 1 auto; width: 100%; max-width: 1366px; margin: 0 auto; padding: 32px 72px 48px; display: flex; flex-direction: column; justify-content: center; }
+  .js .screen:not(.on) { display: none; }
+  /* 화면을 넘기면 가는 방향에서 살짝 밀려 들어온다. */
+  .js .screen.on { animation: slide-in 0.4s cubic-bezier(0.22, 0.8, 0.3, 1); --from: 0px; }
+  .js .next .screen.on { --from: 56px; }
+  .js .prev .screen.on { --from: -56px; }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(var(--from)); } }
+  .js [data-step] { opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s; }
+  .js [data-step].shown { opacity: 1; visibility: visible; transform: none; }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+  p, li, dd { text-wrap: pretty; }
+  h1, h2 { font-size: 52px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+  .box { background: rgba(255, 255, 255, 0.82); border-radius: 28px; padding: 32px 36px; }
+  .label { margin-bottom: 14px; font-size: 24px; font-weight: 700; color: var(--card); }
+  .screen { justify-content: flex-start; padding-top: 48px; }
+  h2 { margin-bottom: 28px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .count { font-size: 60px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
+  .cols .box p:last-child { margin-top: 12px; font-size: 26px; }
+  .how { margin-top: 20px; padding: 28px 36px; border-radius: 28px; background: var(--ink); color: #fff; font-size: 30px; font-weight: 600; }
+  .how + .how { margin-top: 12px; }
+  .how b { color: var(--lime); }
+  .rounds { display: grid; gap: 16px; }
+  .round { display: grid; grid-template-columns: 210px 1fr 1fr; gap: 28px; align-items: center; padding: 18px 32px; }
+  .round .score { font-size: 50px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
+  .round .score small { font-size: 26px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+  .round h3 { font-size: 24px; font-weight: 700; color: var(--card); }
+  .round div p:not(.score) { font-size: 26px; font-weight: 600; line-height: 1.38; }
+  .foot { margin-top: 14px; font-size: 24px; color: var(--muted); }
+  .stage-name { font-size: 46px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .state { display: inline-block; margin-top: 22px; padding: 6px 18px; border-radius: 999px; background: #E9EBF2; color: var(--muted); font-size: 24px; font-weight: 700; }
+  .done { background: var(--ink); color: #fff; }
+  .done .label { color: var(--lime); }
+  .done .state { background: var(--lime); color: var(--ink); }
+  .say { margin-top: 28px; font-size: 32px; font-weight: 700; }
+  @media (max-width: 900px) {
+    .topbar { padding: 8px 18px; }
+    .screen { padding: 24px 18px 32px; justify-content: flex-start; }
+    h1, h2 { font-size: 34px; }
+    body, .box p, .box li { font-size: 24px; }
+    .cols { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .js [data-step] { transition: none; transform: none; } .js .screen.on { animation: none; } }
+  @media print {
+    .topbar { display: none; }
+    .js .screen { display: flex !important; min-height: 100vh; break-after: page; }
+    .js [data-step] { opacity: 1; visibility: visible; transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">맥락<span>카드</span></div>
+  <nav class="tabs" aria-label="발표 순서">
+    <a href="#how">평가 방법</a>
+    <a href="#fix">틀린 이유와 고친 것</a>
+    <a href="#stage">평가 3단계</a>
+  </nav>
+</header>
+<main>
+  <section class="screen" id="how">
+    <h2>가상 연락 10건으로 점수를 냅니다</h2>
+    <div class="cols">
+      <div class="box">
+        <h3 class="label">평범한 연락</h3>
+        <p class="count">4건</p>
+        <p>예: 끝난 일은 빼고 남은 약속만 적는가</p>
+      </div>
+      <div class="box">
+        <h3 class="label">틀리기 쉬운 연락</h3>
+        <p class="count">3건</p>
+        <p>예: 말한 날짜와 요일이 서로 다르다</p>
+      </div>
+      <div class="box">
+        <h3 class="label">할 일이 없어야 하는 연락</h3>
+        <p class="count">3건</p>
+        <p>예: 안부 인사에서 할 일을 만들면 틀림</p>
+      </div>
+    </div>
+    <p class="how" data-step="1">기대 답을 먼저 적어 두고, <b>AI에게는 보여 주지 않습니다</b></p>
+    <p class="how" data-step="1">그대로 쓰면 <b>맞음</b>, 한 곳만 고치면 <b>고침</b>, 그 이상이면 <b>틀림</b></p>
+  </section>
+
+  <section class="screen" id="fix">
+    <h2>틀린 이유를 찾아 고쳤습니다</h2>
+    <div class="rounds">
+      <div class="box round">
+        <div><h3>3차</h3><p class="score">5<small> / 10건 맞음</small></p></div>
+        <div><h3>가장 많이 틀린 이유</h3><p>내가 하지 않은 약속을 내 약속으로 적었다</p></div>
+        <div><h3>고친 것</h3><p>누가 한 말인지 코드로 다시 확인한다</p></div>
+      </div>
+      <div class="box round" data-step="1">
+        <div><h3>4차</h3><p class="score">9<small> / 10건 맞음</small></p></div>
+        <div><h3>틀린 이유</h3><p>새 규칙이 내가 받아들인 일까지 상대 요청으로 바꿔, 맞던 1건이 틀렸다</p></div>
+        <div><h3>고친 것</h3><p>내가 기한을 말한 일은 내 약속으로 둔다</p></div>
+      </div>
+      <div class="box round" data-step="2">
+        <div><h3>5차</h3><p class="score">9<small> / 10건 맞음</small></p></div>
+        <div><h3>남은 1건</h3><p>질문 두 개 중 답하지 않은 하나를 빠뜨렸다</p></div>
+        <div><h3>남겨 둔 이유</h3><p>4차에서는 맞은 건이라, 실행마다 답이 달라지는 것으로 본다</p></div>
+      </div>
+    </div>
+    <p class="foot">1·2차(7건, 8건)는 앱을 만들기 전 Solar Works의 답을 잰 점수라 이어서 비교하지 않습니다.</p>
+  </section>
+
+  <section class="screen" id="stage">
+    <h2>평가 3단계 중 valid까지 했습니다</h2>
+    <div class="cols">
+      <div class="box done">
+        <h3 class="label">1단계</h3>
+        <p class="stage-name">train</p>
+        <p>규칙을 고칠 때 보는 연락</p>
+        <span class="state">10건 중 9건</span>
+      </div>
+      <div class="box done" data-step="1">
+        <h3 class="label">2단계</h3>
+        <p class="stage-name">valid</p>
+        <p>고친 규칙이 다른 연락에서도 맞는지 보는 연락</p>
+        <span class="state">10건 중 6 · 7 · 8건</span>
+      </div>
+      <div class="box" data-step="1">
+        <h3 class="label">3단계</h3>
+        <p class="stage-name">test</p>
+        <p>다 고친 뒤 한 번만 재는, 처음 보는 연락</p>
+        <span class="state">아직</span>
+      </div>
+    </div>
+    <p class="say" data-step="2">틀린 이유를 고치고, 매번 새 연락으로 다시 쟀습니다.</p>
+  </section>
+</main>
+<script>
+  // 스페이스바·오른쪽 화살표·PageDown은 다음, 왼쪽 화살표·PageUp·Shift+스페이스바는 이전.
+  // 한 화면 안에서 나중에 나올 내용에는 data-step="1", "2"를 붙인다.
+  (function () {
+    var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+    var tabs = document.querySelectorAll('.tabs a');
+    var stops = [];
+    screens.forEach(function (s) {
+      var last = 0;
+      s.querySelectorAll('[data-step]').forEach(function (e) { last = Math.max(last, Number(e.dataset.step)); });
+      for (var i = 0; i <= last; i++) stops.push({ screen: s, step: i });
+    });
+    var now = 0;
+    var main = document.querySelector('main');
+    document.documentElement.className = 'js';
+
+    function show(n) {
+      var before = now;
+      now = Math.max(0, Math.min(stops.length - 1, n));
+      if (now !== before) main.className = now > before ? 'next' : 'prev';
+      var stop = stops[now];
+      screens.forEach(function (s) { s.classList.toggle('on', s === stop.screen); });
+      stop.screen.querySelectorAll('[data-step]').forEach(function (e) {
+        e.classList.toggle('shown', Number(e.dataset.step) <= stop.step);
+      });
+      tabs.forEach(function (t) {
+        if (t.getAttribute('href') === '#' + stop.screen.id) t.setAttribute('aria-current', 'true');
+        else t.removeAttribute('aria-current');
+      });
+      // 새로고침해도 보던 곳에서 이어진다.
+      history.replaceState(null, '', '#' + stop.screen.id + (stop.step ? '.' + stop.step : ''));
+      window.scrollTo(0, 0);
+    }
+    function fromHash() {
+      var part = location.hash.slice(1).split('.');
+      var found = stops.findIndex(function (s) { return s.screen.id === part[0] && s.step === Number(part[1] || 0); });
+      show(found < 0 ? 0 : found);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      var move = 0;
+      if (e.key === ' ') move = e.shiftKey ? -1 : 1;
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') move = 1;
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') move = -1;
+      if (!move) return;
+      e.preventDefault();
+      if (!e.repeat) show(now + move); // 길게 눌러도 한 단계만 넘어간다.
+    });
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(stops.findIndex(function (s) { return '#' + s.screen.id === t.getAttribute('href'); }));
+      });
+    });
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  })();
+</script>
+</body>
+</html>
